@@ -17,10 +17,10 @@
           "settings": {
             "video_link": "https://cdn.shopify.com/videos/c/o/v/07a07bfd00644b8384e776d113d18456.mp4",
             "video_image": "shopify://shop_images/SHMNI_logo_black.png",
-            "title": "Niche Quality. Reimagined.",
-            "text": "<p>High-performance fragrances crafted for luxury, not the price tag.</p>",
+            "title": "The Gift That Smells Like Luxury",
+            "text": "<p>Holiday gifts from $5 samples to full 60ml bottles.</p>",
             "color_text": "#ffffff",
-            "button_label": "Shop Best Sellers",
+            "button_label": "Shop Holiday Gifts",
             "button_link": "shopify://collections/best-sellers",
             "color_btn_bg": "#ffffff",
             "color_btn_text": "#000000"
@@ -165,6 +165,7 @@
     },
     "custom_testimonials": {
       "type": "custom-testimonials",
+      "disabled": true,
       "blocks": {
         "r1": {
           "type": "review",

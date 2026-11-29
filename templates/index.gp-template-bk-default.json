@@ -165,6 +165,7 @@
     },
     "custom_testimonials": {
       "type": "custom-testimonials",
+      "disabled": true,
       "blocks": {
         "r1": {
           "type": "review",
