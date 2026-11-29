@@ -1,199 +1,177 @@
+{%- comment -%}
+  Gift set picker for set products (Discovery Set, Travel Trio).
+  Lists every fragrance in the chosen collection that has an in-stock variant
+  of the chosen size, lets the shopper pick N of them, and adds the picks to
+  the main product form as line item properties ("Scent 1", "Scent 2", ...),
+  so the picks show in the cart, checkout and the order in Shopify admin.
+{%- endcomment -%}
+
+{%- liquid
+  assign pick_count = section.settings.pick_count
+  assign size = section.settings.size | strip | downcase
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+-%}
+
 <style>
-  .discovery-builder {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 20px;
-  }
-  .discovery-header {
-    text-align: center;
-    margin-bottom: 30px;
-  }
-  .discovery-progress {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 20px;
-    color: #121212;
-  }
-  .scent-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 20px;
-  }
-  .scent-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 15px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-  .scent-card.selected {
-    border-color: #121212;
-    background-color: #f9f9f9;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
-  .scent-image {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    background-color: #f4f4f4;
-  }
-  .scent-title {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .scent-notes {
-    font-size: 12px;
-    color: #666;
-    margin-top: 5px;
-  }
+  #ds-{{ section.id }} { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+  #ds-{{ section.id }} .ds-header { text-align: center; margin-bottom: 24px; }
+  #ds-{{ section.id }} .ds-progress { font-size: 1.6rem; font-weight: 600; margin: 12px 0 4px; }
+  #ds-{{ section.id }} .ds-picked { font-size: 1.3rem; opacity: .75; min-height: 1.6em; }
+  #ds-{{ section.id }} .ds-message { font-size: 1.3rem; min-height: 1.6em; color: rgb(var(--color-foreground)); }
+  #ds-{{ section.id }} .ds-search { width: 100%; max-width: 420px; margin: 12px auto 20px; display: block; padding: 10px 14px; border: 1px solid rgba(var(--color-foreground), .3); border-radius: 6px; font: inherit; background: transparent; color: inherit; }
+  #ds-{{ section.id }} .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  #ds-{{ section.id }} .ds-card { border: 1px solid rgba(var(--color-foreground), .15); border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; background: transparent; color: inherit; font: inherit; transition: border-color .2s, box-shadow .2s; }
+  #ds-{{ section.id }} .ds-card[aria-pressed="true"] { border-color: rgb(var(--color-foreground)); box-shadow: 0 0 0 2px rgb(var(--color-foreground)); }
+  #ds-{{ section.id }} .ds-card[hidden] { display: none; }
+  #ds-{{ section.id }} .ds-card img, #ds-{{ section.id }} .ds-noimg { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; margin-bottom: 8px; background: rgba(var(--color-foreground), .05); display: block; }
+  #ds-{{ section.id }} .ds-title { font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
 </style>
 
-<div class="discovery-builder">
-  <div class="discovery-header">
-    <h2>{{ section.settings.title }}</h2>
-    <p>{{ section.settings.subtitle }}</p>
-    <div class="discovery-progress">
-      Selected: <span id="ds-count">0</span> / 3
-    </div>
+<div id="ds-{{ section.id }}" class="ds-builder" data-pick-count="{{ pick_count }}">
+  <div class="ds-header">
+    <h2>{{ section.settings.title | escape }}</h2>
+    {%- if section.settings.subtitle != blank -%}<p>{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+    <div class="ds-progress">Selected: <span data-ds-count>0</span> / {{ pick_count }}</div>
+    <div class="ds-picked" data-ds-picked></div>
+    <div class="ds-message" data-ds-message role="status" aria-live="polite"></div>
   </div>
 
-  <div class="scent-grid" id="ds-grid">
-    {% for block in section.blocks %}
-      <div class="scent-card" data-title="{{ block.settings.title | escape }}">
-        {% if block.settings.image != blank %}
-          <img src="{{ block.settings.image | image_url: width: 300 }}" class="scent-image" loading="lazy">
-        {% else %}
-          <div class="scent-image" style="display:flex; align-items:center; justify-content:center; font-size:24px; color:#ccc;">+</div>
-        {% endif %}
-        <div class="scent-title">{{ block.settings.title }}</div>
-        <div class="scent-notes">{{ block.settings.notes }}</div>
-      </div>
-    {% endfor %}
+  <input type="search" class="ds-search" placeholder="Search scents" aria-label="Search scents" data-ds-search>
+
+  <div class="ds-grid">
+    {%- paginate source.products by 250 -%}
+      {%- for p in source.products -%}
+        {%- if p.id == product.id -%}{%- continue -%}{%- endif -%}
+        {%- assign has_size = false -%}
+        {%- for v in p.variants -%}
+          {%- assign vt = v.title | strip | downcase -%}
+          {%- if vt == size and v.available -%}{%- assign has_size = true -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if has_size -%}
+          {%- assign short = p.title | remove_first: 'Inspired by ' -%}
+          <button type="button" class="ds-card" aria-pressed="false" data-title="{{ p.title | escape }}" data-search="{{ p.title | downcase | escape }}">
+            {%- if p.featured_image -%}
+              <img src="{{ p.featured_image | image_url: width: 300 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" width="300" height="300" loading="lazy">
+            {%- else -%}
+              <span class="ds-noimg" aria-hidden="true"></span>
+            {%- endif -%}
+            <span class="ds-title">{{ short | escape }}</span>
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
   </div>
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    var maxSelection = 3;
-    var selectedScents = [];
-    var countDisplay = document.getElementById('ds-count');
-    var cards = document.querySelectorAll('.scent-card');
-    
-    // Find main Add to Cart button and form
-    var mainForm = document.querySelector('product-form form');
-    var mainSubmitButton = document.querySelector('.product-form__submit');
-    
-    // Initially disable add to cart
-    if (mainSubmitButton) {
-      mainSubmitButton.disabled = true;
-      mainSubmitButton.innerText = 'Select 3 Scents';
+  (function () {
+    var root = document.getElementById('ds-{{ section.id }}');
+    if (!root) return;
+    var max = parseInt(root.getAttribute('data-pick-count'), 10) || 3;
+    var picks = [];
+    var initBtn = null;
+    var countEl = root.querySelector('[data-ds-count]');
+    var pickedEl = root.querySelector('[data-ds-picked]');
+    var msgEl = root.querySelector('[data-ds-message]');
+    var cards = root.querySelectorAll('.ds-card');
+    var search = root.querySelector('[data-ds-search]');
+
+    function mainForm() {
+      return document.querySelector('[id$="__main"] product-form form') || document.querySelector('product-form form');
+    }
+    function submitButton() {
+      var f = mainForm();
+      return f ? f.querySelector('.product-form__submit') : null;
+    }
+    function setButton() {
+      var btn = submitButton();
+      if (!btn) return;
+      if (initBtn === null) initBtn = btn.disabled;
+      if (initBtn) return; // sold out or unavailable: leave the theme's state alone
+      var label = btn.querySelector('span') || btn;
+      if (picks.length === max) {
+        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
+        label.textContent = 'Add set to cart';
+      } else {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        label.textContent = 'Pick ' + (max - picks.length) + ' more';
+      }
+    }
+    function syncInputs() {
+      var f = mainForm();
+      if (!f) return;
+      f.querySelectorAll('.ds-input').forEach(function (e) { e.remove(); });
+      picks.forEach(function (title, i) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'properties[Scent ' + (i + 1) + ']';
+        input.value = title;
+        input.className = 'ds-input';
+        f.appendChild(input);
+      });
+    }
+    function render() {
+      countEl.textContent = picks.length;
+      pickedEl.textContent = picks.map(function (t) { return t.replace(/^Inspired by /, ''); }).join(' · ');
+      syncInputs();
+      setButton();
     }
 
-    cards.forEach(function(card) {
-      card.addEventListener('click', function() {
-        var title = this.getAttribute('data-title');
-        var index = selectedScents.indexOf(title);
-        
-        if (index > -1) {
-          // Deselect
-          selectedScents.splice(index, 1);
-          this.classList.remove('selected');
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        var title = card.getAttribute('data-title');
+        var i = picks.indexOf(title);
+        msgEl.textContent = '';
+        if (i > -1) {
+          picks.splice(i, 1);
+          card.setAttribute('aria-pressed', 'false');
+        } else if (picks.length < max) {
+          picks.push(title);
+          card.setAttribute('aria-pressed', 'true');
         } else {
-          // Select if under limit
-          if (selectedScents.length < maxSelection) {
-            selectedScents.push(title);
-            this.classList.add('selected');
-          } else {
-            alert('You can only select ' + maxSelection + ' scents.');
-          }
+          msgEl.textContent = 'You already picked ' + max + '. Tap a picked scent to swap it out.';
         }
-        
-        // Update UI
-        countDisplay.innerText = selectedScents.length;
-        
-        // Update Add to Cart Button
-        if (mainSubmitButton) {
-          if (selectedScents.length === maxSelection) {
-            mainSubmitButton.disabled = false;
-            mainSubmitButton.innerText = 'Add Discovery Set to Cart';
-            
-            // Remove old hidden inputs
-            mainForm.querySelectorAll('.ds-input').forEach(e => e.remove());
-            
-            // Add new hidden inputs for line item properties
-            selectedScents.forEach(function(scent, idx) {
-              var input = document.createElement('input');
-              input.type = 'hidden';
-              input.name = 'properties[Scent ' + (idx + 1) + ']';
-              input.value = scent;
-              input.className = 'ds-input';
-              mainForm.appendChild(input);
-            });
-            
-          } else {
-            mainSubmitButton.disabled = true;
-            mainSubmitButton.innerText = 'Select ' + (maxSelection - selectedScents.length) + ' more scents';
-          }
-        }
+        render();
       });
     });
-  });
+
+    if (search) {
+      search.addEventListener('input', function () {
+        var q = search.value.trim().toLowerCase();
+        cards.forEach(function (c) { c.hidden = q && c.getAttribute('data-search').indexOf(q) === -1; });
+      });
+    }
+
+    var f = mainForm();
+    if (f) {
+      f.addEventListener('submit', function (e) {
+        if (picks.length !== max) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          msgEl.textContent = 'Pick ' + max + ' scents to add this set.';
+          root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, true);
+    }
+    render();
+  })();
 </script>
 
 {% schema %}
 {
-  "name": "Discovery Set Builder",
+  "name": "Gift set picker",
   "settings": [
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Heading",
-      "default": "Build Your Discovery Set"
-    },
-    {
-      "type": "text",
-      "id": "subtitle",
-      "label": "Subtitle",
-      "default": "Select 3 sample sizes to try before committing to a full bottle."
-    }
+    { "type": "text", "id": "title", "label": "Heading", "default": "Build your set" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Pick your scents. We'll pack them together." },
+    { "type": "collection", "id": "collection", "label": "Scents to choose from", "info": "Leave empty to use every product." },
+    { "type": "text", "id": "size", "label": "Size to include", "default": "2ml", "info": "Only products with an in-stock variant named exactly this are shown." },
+    { "type": "range", "id": "pick_count", "label": "Number of scents to pick", "min": 2, "max": 10, "step": 1, "default": 5 }
   ],
-  "blocks": [
-    {
-      "type": "scent",
-      "name": "Scent",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Scent Image"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Scent Name",
-          "default": "Signature Scent"
-        },
-        {
-          "type": "text",
-          "id": "notes",
-          "label": "Key Notes",
-          "default": "Rose, Vanilla, Amber"
-        }
-      ]
-    }
-  ],
-  "presets": [
-    {
-      "name": "Discovery Set Builder",
-      "blocks": [
-        { "type": "scent" },
-        { "type": "scent" },
-        { "type": "scent" }
-      ]
-    }
-  ]
+  "presets": [{ "name": "Gift set picker" }]
 }
 {% endschema %}
