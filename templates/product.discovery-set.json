@@ -60,7 +60,7 @@
           "settings": {
             "heading": "Shipping & Delivery",
             "icon": "plane",
-            "content": "<p>We process all orders within 24-48 hours. Express shipping is available at checkout. You will receive a tracking number as soon as your order ships.</p>"
+            "content": "<p>We process all orders within 24-48 hours (Mon-Fri). Free US shipping on orders over $90. You'll get a tracking number as soon as your order ships. See our <a href=\"/policies/shipping-policy\">Shipping Policy</a>.</p>"
           }
         },
         "faq_2": {
@@ -68,7 +68,7 @@
           "settings": {
             "heading": "Our Guarantee",
             "icon": "return",
-            "content": "<p>We want you to love your scent. If you're not completely satisfied, we offer hassle-free returns within 30 days of purchase.</p>"
+            "content": "<p>Gift sets are made to order from your picks and are final sale. If anything arrives damaged or wrong, email us within 7 days and we'll make it right. See our <a href=\"/policies/refund-policy\">Refund Policy</a>.</p>"
           }
         },
         "faq_3": {
@@ -128,59 +128,12 @@
     },
     "custom_discovery_set": {
       "type": "custom-discovery-set",
-      "blocks": {
-        "s1": {
-          "type": "scent",
-          "settings": {
-            "title": "Baccarat Rouge 540 Dupe",
-            "notes": "Saffron, Jasmine, Cedar"
-          }
-        },
-        "s2": {
-          "type": "scent",
-          "settings": {
-            "title": "Santal 33 Dupe",
-            "notes": "Sandalwood, Cardamom"
-          }
-        },
-        "s3": {
-          "type": "scent",
-          "settings": {
-            "title": "Oud Wood Dupe",
-            "notes": "Oud, Rosewood, Vanilla"
-          }
-        },
-        "s4": {
-          "type": "scent",
-          "settings": {
-            "title": "Aventus Dupe",
-            "notes": "Pineapple, Birch, Musk"
-          }
-        },
-        "s5": {
-          "type": "scent",
-          "settings": {
-            "title": "Lost Cherry Dupe",
-            "notes": "Cherry, Almond, Tonka"
-          }
-        },
-        "s6": {
-          "type": "scent",
-          "settings": {
-            "title": "Tobacco Vanille Dupe",
-            "notes": "Tobacco, Vanilla, Cocoa"
-          }
-        }
-      },
-      "block_order": [
-        "s1",
-        "s2",
-        "s3",
-        "s4",
-        "s5",
-        "s6"
-      ],
-      "settings": {}
+      "settings": {
+        "title": "Pick your 5 scents",
+        "subtitle": "Five 2ml sample sprays. A low-risk way to find a new favorite, or to gift one.",
+        "size": "2ml",
+        "pick_count": 5
+      }
     }
   },
   "order": [

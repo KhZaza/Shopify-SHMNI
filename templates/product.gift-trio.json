@@ -1,0 +1,144 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "vendor": {
+          "type": "text",
+          "settings": {
+            "text": "{{ product.vendor }}",
+            "text_style": "uppercase"
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": true
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
+          }
+        },
+        "faq_1": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & Delivery",
+            "icon": "plane",
+            "content": "<p>We process all orders within 24-48 hours (Mon-Fri). Free US shipping on orders over $90. You'll get a tracking number as soon as your order ships. See our <a href=\"/policies/shipping-policy\">Shipping Policy</a>.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Our Guarantee",
+            "icon": "return",
+            "content": "<p>Gift sets are made to order from your picks and are final sale. If anything arrives damaged or wrong, email us within 7 days and we'll make it right. See our <a href=\"/policies/refund-policy\">Refund Policy</a>.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Ingredients & Ethics",
+            "icon": "leaf",
+            "content": "<p>All SHMNI fragrances are 100% cruelty-free, vegan, and formulated with premium oils sourced globally. We never use parabens or phthalates.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "vendor",
+        "title",
+        "price",
+        "variant_picker",
+        "buy_buttons",
+        "description",
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "share"
+      ],
+      "settings": {
+        "enable_sticky_info": true,
+        "color_scheme": "scheme-1",
+        "media_size": "large",
+        "constrain_to_viewport": true,
+        "media_fit": "contain",
+        "gallery_layout": "stacked",
+        "media_position": "left",
+        "image_zoom": "lightbox",
+        "mobile_thumbnails": "hide",
+        "hide_variants": true,
+        "enable_video_looping": false,
+        "padding_top": 36,
+        "padding_bottom": 12
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You may also like",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 28
+      }
+    },
+    "custom_discovery_set": {
+      "type": "custom-discovery-set",
+      "settings": {
+        "title": "Pick your 3 scents",
+        "subtitle": "Three 5ml travel sprays. Easy to gift, easy to carry.",
+        "size": "5ml",
+        "pick_count": 3
+      }
+    }
+  },
+  "order": [
+    "main",
+    "custom_discovery_set",
+    "related-products"
+  ]
+}
