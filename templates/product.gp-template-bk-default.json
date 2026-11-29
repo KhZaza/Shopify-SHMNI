@@ -10,14 +10,9 @@
 {
   "order": [
     "main",
-    "dynamic_product_reviews",
     "related-products"
   ],
   "sections": {
-    "dynamic_product_reviews": {
-      "settings": {},
-      "type": "dynamic-product-reviews"
-    },
     "main": {
       "block_order": [
         "vendor",

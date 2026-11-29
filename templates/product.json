@@ -126,15 +126,10 @@
         "padding_top": 36,
         "padding_bottom": 28
       }
-    },
-    "dynamic_product_reviews": {
-      "type": "dynamic-product-reviews",
-      "settings": {}
     }
   },
   "order": [
     "main",
-    "dynamic_product_reviews",
     "related-products"
   ]
 }
