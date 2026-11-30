@@ -123,46 +123,6 @@
         "padding_bottom": 36
       }
     },
-    "signature_collections": {
-      "type": "collection-list",
-      "blocks": {
-        "c1": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "men"
-          }
-        },
-        "c3": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "unisex"
-          }
-        },
-        "c2": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "women"
-          }
-        }
-      },
-      "block_order": [
-        "c1",
-        "c3",
-        "c2"
-      ],
-      "settings": {
-        "title": "Signature Collections",
-        "heading_size": "h2",
-        "image_ratio": "square",
-        "columns_desktop": 3,
-        "color_scheme": "scheme-1",
-        "show_view_all": false,
-        "columns_mobile": "2",
-        "swipe_on_mobile": true,
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
     "lifestyle": {
       "type": "image-with-text",
       "blocks": {
