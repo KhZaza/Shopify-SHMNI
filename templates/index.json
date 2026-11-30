@@ -185,6 +185,7 @@
         "heading_7PLYMq",
         "text_MFNpct"
       ],
+      "disabled": true,
       "settings": {
         "image": "shopify://shop_images/793562137.png",
         "height": "medium",
@@ -199,8 +200,7 @@
         "mobile_content_alignment": "left",
         "padding_top": 36,
         "padding_bottom": 36
-      },
-      "disabled": true
+      }
     },
     "final_cta": {
       "type": "rich-text",
@@ -354,8 +354,8 @@
         "text": "Not sure what they wear? Let them choose. Build a set of samples or travel sizes, from $20.",
         "columns_desktop": 3,
         "columns_mobile": "2",
-        "swipe_on_mobile": true,
         "image_fit": "cover",
+        "swipe_on_mobile": true,
         "show_price": true,
         "button_label": "",
         "button_link": "",
@@ -449,8 +449,7 @@
         "t": {
           "type": "text",
           "settings": {
-            "text": "<p>SHMNI makes luxury-inspired perfumes for men, women and everyone in between. Every scent comes as a 60ml bottle for $65, a 5ml travel size for $10 or a 2ml sample for $5, so you can try a fragrance before you buy the full bottle. Explore warm <a href=\"/collections/vanilla-gourmand-perfumes\" title=\"Vanilla and gourmand perfumes\">vanilla and gourmand perfumes</a>, rich <a href=\"/collections/oud-amber-perfumes\" title=\"Oud and amber perfumes\">oud and amber perfumes</a>, or browse <a href=\"/collections/perfume-gifts-under-75\" title=\"Perfume gifts under $75\">perfume gifts under $75</a> for the holidays.</p>",
-            "text_style": "body"
+            "text": "<p>SHMNI makes luxury-inspired perfumes for men, women and everyone in between. Every scent comes as a 60ml bottle for $65, a 5ml travel size for $10 or a 2ml sample for $5, so you can try a fragrance before you buy the full bottle. Explore warm <a href=\"/collections/vanilla-gourmand-perfumes\" title=\"Vanilla and gourmand perfumes\">vanilla and gourmand perfumes</a>, rich <a href=\"/collections/oud-amber-perfumes\" title=\"Oud and amber perfumes\">oud and amber perfumes</a>, or browse <a href=\"/collections/perfume-gifts-under-75\" title=\"Perfume gifts under $75\">perfume gifts under $75</a> for the holidays.</p>"
           }
         }
       },
