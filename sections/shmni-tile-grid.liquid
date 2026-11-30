@@ -1,0 +1,165 @@
+{%- comment -%}
+  Square image tiles that link to a collection or a product.
+  Product tiles show the price; collection tiles can show a short line under the name.
+  If a collection has no image, the first product's image is used.
+{%- endcomment -%}
+
+<style>
+  #tg-{{ section.id }} { padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; }
+  #tg-{{ section.id }} .tg-head { text-align: center; margin: 0 auto 28px; max-width: 720px; }
+  #tg-{{ section.id }} .tg-head h2 { margin: 0 0 8px; }
+  #tg-{{ section.id }} .tg-head p { margin: 0; opacity: .8; }
+  #tg-{{ section.id }} .tg-grid { display: grid; gap: 16px; grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  @media screen and (min-width: 750px) {
+    #tg-{{ section.id }} .tg-grid { gap: 24px; grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr)); }
+  }
+  #tg-{{ section.id }} .tg-card { display: block; text-decoration: none; color: inherit; }
+  #tg-{{ section.id }} .tg-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 10px; background: #f4f2f2; }
+  #tg-{{ section.id }} .tg-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: {{ section.settings.image_fit }}; transition: transform .4s ease; }
+  #tg-{{ section.id }} .tg-card:hover .tg-media img { transform: scale(1.04); }
+  #tg-{{ section.id }} .tg-badge { position: absolute; top: 10px; left: 10px; background: #121212; color: #fff; font-size: 1.2rem; letter-spacing: .04em; padding: 4px 10px; border-radius: 20px; }
+  #tg-{{ section.id }} .tg-title { margin: 12px 0 2px; font-size: 1.6rem; font-weight: 600; line-height: 1.3; }
+  #tg-{{ section.id }} .tg-sub { margin: 0; font-size: 1.35rem; opacity: .75; line-height: 1.4; }
+  #tg-{{ section.id }} .tg-price { margin: 4px 0 0; font-size: 1.5rem; font-weight: 600; }
+  #tg-{{ section.id }} .tg-cta { text-align: center; margin-top: 28px; }
+</style>
+
+<div id="tg-{{ section.id }}" class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    {%- if section.settings.title != blank or section.settings.text != blank -%}
+      <div class="tg-head">
+        {%- if section.settings.title != blank -%}
+          <h2 class="{{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <p>{{ section.settings.text }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <ul class="tg-grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign url = blank
+          assign img = blank
+          assign name = block.settings.label
+          assign price = blank
+          if block.type == 'product'
+            assign p = block.settings.product
+            if p != blank
+              assign url = p.url
+              assign img = p.featured_media.preview_image
+              if name == blank
+                assign name = p.title | split: ':' | first
+              endif
+              assign price = p.price | money_without_trailing_zeros
+              if p.price_varies
+                assign price = 'From ' | append: price
+              endif
+            endif
+          else
+            assign c = block.settings.collection
+            if c != blank
+              assign url = c.url
+              assign img = c.featured_image
+              if img == blank
+                assign img = c.products.first.featured_media.preview_image
+              endif
+              if name == blank
+                assign name = c.title
+              endif
+            endif
+          endif
+          if block.settings.image != blank
+            assign img = block.settings.image
+          endif
+        -%}
+        {%- if url != blank -%}
+          <li {{ block.shopify_attributes }}>
+            <a class="tg-card" href="{{ url }}">
+              <div class="tg-media">
+                {%- if img != blank -%}
+                  {{ img | image_url: width: 900 | image_tag:
+                    loading: 'lazy',
+                    widths: '300, 450, 600, 900',
+                    sizes: '(min-width: 750px) 33vw, 50vw',
+                    alt: name
+                  }}
+                {%- endif -%}
+                {%- if block.settings.badge != blank -%}
+                  <span class="tg-badge">{{ block.settings.badge | escape }}</span>
+                {%- endif -%}
+              </div>
+              <p class="tg-title">{{ name | escape }}</p>
+              {%- if block.settings.subtitle != blank -%}
+                <p class="tg-sub">{{ block.settings.subtitle | escape }}</p>
+              {%- endif -%}
+              {%- if price != blank and section.settings.show_price -%}
+                <p class="tg-price">{{ price }}</p>
+              {%- endif -%}
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <div class="tg-cta">
+        <a class="button" href="{{ section.settings.button_link }}">{{ section.settings.button_label | escape }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Square tile grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop by scent" },
+    {
+      "type": "select", "id": "heading_size", "label": "Heading size", "default": "h1",
+      "options": [ { "value": "h2", "label": "Small" }, { "value": "h1", "label": "Medium" }, { "value": "h0", "label": "Large" } ]
+    },
+    { "type": "inline_richtext", "id": "text", "label": "Intro text" },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 6, "step": 1, "default": 3 },
+    { "type": "range", "id": "columns_mobile", "label": "Columns on mobile", "min": 1, "max": 2, "step": 1, "default": 2 },
+    {
+      "type": "select", "id": "image_fit", "label": "Image fit", "default": "cover",
+      "options": [ { "value": "cover", "label": "Fill tile" }, { "value": "contain", "label": "Show whole image" } ]
+    },
+    { "type": "checkbox", "id": "show_price", "label": "Show product prices", "default": true },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection tile",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Name (optional)" },
+        { "type": "text", "id": "subtitle", "label": "Short line under name" },
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "image_picker", "id": "image", "label": "Image (optional)" }
+      ]
+    },
+    {
+      "type": "product",
+      "name": "Product tile",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "label", "label": "Name (optional)" },
+        { "type": "text", "id": "subtitle", "label": "Short line under name" },
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "image_picker", "id": "image", "label": "Image (optional)" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Square tile grid" } ]
+}
+{% endschema %}

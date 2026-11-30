@@ -1,0 +1,79 @@
+{%- comment -%}
+  Slim row of store promises plus an optional promo line that only shows
+  between its start and end dates (store time zone, YYYY-MM-DD, inclusive).
+{%- endcomment -%}
+
+{%- liquid
+  assign today = 'now' | date: '%Y%m%d' | plus: 0
+  assign promo_text = blank
+  for block in section.blocks
+    if block.type == 'promo'
+      assign start = block.settings.start_date | remove: '-' | plus: 0
+      assign finish = block.settings.end_date | remove: '-' | plus: 0
+      if today >= start and today <= finish
+        assign promo_text = block.settings.text
+        break
+      endif
+    endif
+  endfor
+-%}
+
+<style>
+  #tb-{{ section.id }} { padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; border-bottom: 1px solid rgba(var(--color-foreground), .08); }
+  #tb-{{ section.id }} .tb-promo { text-align: center; margin: 0 0 14px; font-size: 1.5rem; }
+  #tb-{{ section.id }} .tb-promo strong { letter-spacing: .06em; }
+  #tb-{{ section.id }} .tb-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; list-style: none; margin: 0; padding: 0; }
+  @media screen and (min-width: 750px) { #tb-{{ section.id }} .tb-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  #tb-{{ section.id }} .tb-item { text-align: center; font-size: 1.35rem; line-height: 1.4; }
+  #tb-{{ section.id }} .tb-item b { display: block; font-size: 1.45rem; margin-bottom: 2px; }
+</style>
+
+<div id="tb-{{ section.id }}" class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    {%- if promo_text != blank -%}
+      <p class="tb-promo">{{ promo_text }}</p>
+    {%- endif -%}
+    <ul class="tb-list" role="list">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'item' -%}
+          <li class="tb-item" {{ block.shopify_attributes }}>
+            <b>{{ block.settings.title | escape }}</b>{{ block.settings.text | escape }}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 20 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 60, "step": 4, "unit": "px", "default": 20 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Promise",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "promo",
+      "name": "Dated promo line",
+      "settings": [
+        { "type": "inline_richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "start_date", "label": "Start date (YYYY-MM-DD)" },
+        { "type": "text", "id": "end_date", "label": "End date (YYYY-MM-DD)" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Trust bar" } ]
+}
+{% endschema %}
