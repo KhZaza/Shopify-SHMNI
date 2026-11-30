@@ -28,7 +28,9 @@
   #ds-{{ section.id }} .ds-card[aria-pressed="true"]::after { content: "\2713"; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #121212; color: #fff; font-size: 15px; line-height: 26px; text-align: center; }
   #ds-{{ section.id }} .ds-card[hidden] { display: none; }
   #ds-{{ section.id }} .ds-card img, #ds-{{ section.id }} .ds-noimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
-  #ds-{{ section.id }} .ds-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px; font-size: 1.2rem; font-weight: 600; letter-spacing: .02em; line-height: 1.25; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255, 255, 255, .88); }
+  #ds-{{ section.id }} .ds-title { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px; font-size: 1.2rem; font-weight: 600; letter-spacing: .02em; line-height: 1.25; text-align: center; background: rgba(255, 255, 255, .88); }
+  #ds-{{ section.id }} .ds-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ds-{{ section.id }} .ds-notes { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1.05rem; font-weight: 400; letter-spacing: 0; line-height: 1.25; opacity: .8; }
 </style>
 
 <div id="ds-{{ section.id }}" class="ds-builder" data-pick-count="{{ pick_count }}">
@@ -53,13 +55,15 @@
         {%- endfor -%}
         {%- if has_size -%}
           {%- assign short = p.title | remove_first: 'Inspired by ' | split: ' Perfume' | first -%}
+          {%- assign notes = '' -%}
+          {%- if p.title contains 'Perfume:' -%}{%- assign notes = p.title | split: 'Perfume:' | last | strip -%}{%- endif -%}
           <button type="button" class="ds-card" aria-pressed="false" title="{{ p.title | escape }}" data-title="{{ p.title | escape }}" data-search="{{ p.title | downcase | escape }}">
             {%- if p.featured_image -%}
               <img src="{{ p.featured_image | image_url: width: 400 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" width="400" height="400" loading="lazy">
             {%- else -%}
               <span class="ds-noimg" aria-hidden="true"></span>
             {%- endif -%}
-            <span class="ds-title">{{ short | escape }}</span>
+            <span class="ds-title"><span class="ds-name">{{ short | escape }}</span>{%- if notes != blank -%}<span class="ds-notes">{{ notes | escape }}</span>{%- endif -%}</span>
           </button>
         {%- endif -%}
       {%- endfor -%}
