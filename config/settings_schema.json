@@ -1465,5 +1465,26 @@
         "default": "scheme-1"
       }
     ]
+  },
+  {
+    "name": "Homepage SEO",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Search result title and description for the homepage. Leave blank to use Online Store > Preferences."
+      },
+      {
+        "type": "text",
+        "id": "home_seo_title",
+        "label": "Homepage title (aim for under 60 characters)",
+        "default": "SHMNI | Luxury-Inspired Perfumes & Fragrance Gifts"
+      },
+      {
+        "type": "textarea",
+        "id": "home_seo_description",
+        "label": "Homepage meta description (aim for under 160 characters)",
+        "default": "Shop 100+ luxury-inspired perfumes for men, women and unisex. 60ml bottles $65, samples from $5, gift sets from $20. Free US shipping over $90."
+      }
+    ]
   }
 ]

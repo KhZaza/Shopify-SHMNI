@@ -106,6 +106,24 @@
   </div>
 </div>
 
+{%- if section.settings.faq_schema -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.heading | strip_html | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.row_content | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
 {% schema %}
 {
   "name": "t:sections.collapsible_content.name",
@@ -206,6 +224,12 @@
       "label": "t:sections.collapsible_content.settings.container_color_scheme.label",
       "info": "t:sections.collapsible_content.settings.container_color_scheme.info",
       "default": "scheme-2"
+    },
+    {
+      "type": "checkbox",
+      "id": "faq_schema",
+      "label": "Mark up as FAQ for search engines",
+      "default": false
     },
     {
       "type": "checkbox",

@@ -21,7 +21,7 @@
             "text": "<p>Holiday gifts from $5 samples to full 60ml bottles.</p>",
             "color_text": "#ffffff",
             "button_label": "Shop Holiday Gifts",
-            "button_link": "shopify://collections/best-sellers",
+            "button_link": "shopify://collections/perfume-gifts-under-75",
             "color_btn_bg": "#ffffff",
             "color_btn_text": "#000000"
           }
@@ -35,28 +35,28 @@
     "best_sellers": {
       "type": "featured-collection",
       "settings": {
-        "title": "Most Loved",
+        "title": "Best-Selling Perfumes",
         "heading_size": "h2",
         "description": "",
         "show_description": false,
         "description_style": "body",
         "collection": "best-sellers",
-        "products_to_show": 4,
+        "products_to_show": 8,
         "columns_desktop": 4,
         "full_width": false,
         "show_view_all": true,
         "view_all_style": "solid",
         "enable_desktop_slider": false,
         "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
+        "image_ratio": "square",
         "image_shape": "default",
         "show_secondary_image": true,
         "show_vendor": false,
-        "show_rating": true,
+        "show_rating": false,
         "quick_add": "standard",
         "columns_mobile": "2",
         "swipe_on_mobile": true,
-        "padding_top": 44,
+        "padding_top": 36,
         "padding_bottom": 36
       }
     },
@@ -66,8 +66,8 @@
         "col1": {
           "type": "column",
           "settings": {
-            "title": "Long-Lasting",
-            "text": "<p>Engineered for all-day performance.</p>",
+            "title": "2ml Sample · $5",
+            "text": "<p>Test any scent on your skin first.</p>",
             "link_label": "",
             "link": ""
           }
@@ -75,8 +75,8 @@
         "col2": {
           "type": "column",
           "settings": {
-            "title": "Premium Oils",
-            "text": "<p>Sourced from the finest ingredients globally.</p>",
+            "title": "5ml Travel · $10",
+            "text": "<p>Pocket size for your bag or carry-on.</p>",
             "link_label": "",
             "link": ""
           }
@@ -84,8 +84,8 @@
         "col3": {
           "type": "column",
           "settings": {
-            "title": "Affordable Luxury",
-            "text": "<p>High-end scents without the markup.</p>",
+            "title": "60ml Bottle · $65",
+            "text": "<p>The full-size bottle of your favorite.</p>",
             "link_label": "",
             "link": ""
           }
@@ -93,10 +93,10 @@
         "col4": {
           "type": "column",
           "settings": {
-            "title": "Everyday Wear",
-            "text": "<p>Perfectly balanced for any occasion.</p>",
-            "link_label": "",
-            "link": ""
+            "title": "Discovery Set · $20",
+            "text": "<p>Five 2ml samples you choose.</p>",
+            "link_label": "Build a set",
+            "link": "shopify://products/holiday-discovery-set"
           }
         }
       },
@@ -107,232 +107,20 @@
         "col4"
       ],
       "settings": {
-        "title": "Why SHMNI ?",
+        "title": "Try It Before You Commit",
         "heading_size": "h1",
         "image_width": "third",
         "image_ratio": "adapt",
         "columns_desktop": 4,
         "column_alignment": "center",
         "background_style": "none",
-        "button_label": "Shop Now",
+        "button_label": "Shop All Fragrances",
         "button_link": "shopify://collections/fragrances",
         "color_scheme": "scheme-2",
         "columns_mobile": "2",
         "swipe_on_mobile": false,
         "padding_top": 36,
         "padding_bottom": 36
-      }
-    },
-    "signature_collections": {
-      "type": "collection-list",
-      "blocks": {
-        "c1": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "men"
-          }
-        },
-        "c3": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "unisex"
-          }
-        },
-        "c2": {
-          "type": "featured_collection",
-          "settings": {
-            "collection": "women"
-          }
-        }
-      },
-      "block_order": [
-        "c1",
-        "c3",
-        "c2"
-      ],
-      "settings": {
-        "title": "Signature Collections",
-        "heading_size": "h2",
-        "image_ratio": "square",
-        "columns_desktop": 3,
-        "color_scheme": "scheme-1",
-        "show_view_all": false,
-        "columns_mobile": "2",
-        "swipe_on_mobile": true,
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
-    "custom_testimonials": {
-      "type": "custom-testimonials",
-      "disabled": true,
-      "blocks": {
-        "r1": {
-          "type": "review",
-          "settings": {
-            "review_text": "Incredible! Smells exactly like the $300 version but lasts even longer on my skin.",
-            "author_name": "Jessica Thorne",
-            "author_image": "shopify://shop_images/proud-canadian-woman.jpg",
-            "show_verified": true
-          }
-        },
-        "r2": {
-          "type": "review",
-          "settings": {
-            "review_text": "I get compliments every single time I wear OUD. Truly luxurious and the projection is insane.",
-            "author_name": "Malik",
-            "author_image": "shopify://shop_images/IMG_4136.jpg",
-            "show_verified": true
-          }
-        },
-        "r3": {
-          "type": "review",
-          "settings": {
-            "review_text": "The best dupe I've ever purchased. The packaging is minimal and gorgeous, looks perfect on my vanity.",
-            "author_name": "Sam",
-            "author_image": "shopify://shop_images/IMG_4138.jpg",
-            "show_verified": true
-          }
-        },
-        "r4": {
-          "type": "review",
-          "settings": {
-            "review_text": "I wasn't sure about buying fragrance online, but 540 blew me away. It is my new signature scent.",
-            "author_name": "Sarah A",
-            "author_image": "shopify://shop_images/269516D5-95C1-4624-96BC-1F7CE2C61F4D_PNG.jpg",
-            "show_verified": true
-          }
-        },
-        "review_8g749Q": {
-          "type": "review",
-          "settings": {
-            "review_text": "This fragrance is absolutely stunning. I get compliments everywhere I go.",
-            "author_name": "Jane Doe",
-            "show_verified": true
-          }
-        },
-        "r5": {
-          "type": "review",
-          "settings": {
-            "review_text": "As someone who collects high-end niche perfumes, I am genuinely shocked at the quality of these oils.",
-            "author_name": "Sofia Rossi",
-            "show_verified": true
-          }
-        },
-        "r6": {
-          "type": "review",
-          "settings": {
-            "review_text": "Lasts 12+ hours easily. People stop me in the street to ask what I'm wearing. 10/10.",
-            "author_name": "James Weaver",
-            "show_verified": true
-          }
-        },
-        "r7": {
-          "type": "review",
-          "settings": {
-            "review_text": "Affordable luxury at its finest. The dry down is identical to the designer brand.",
-            "author_name": "Chloe B.",
-            "show_verified": true
-          }
-        },
-        "review_jgiaEk": {
-          "type": "review",
-          "settings": {
-            "review_text": "This fragrance is absolutely stunning. I get compliments everywhere I go.",
-            "author_name": "Jane Doe",
-            "show_verified": true
-          }
-        },
-        "r8": {
-          "type": "review",
-          "settings": {
-            "review_text": "I bought 3 bottles after trying the first one. You cannot beat this price for such a premium experience.",
-            "author_name": "Omar Hassan",
-            "show_verified": true
-          }
-        },
-        "885666d9-2026-447a-ade2-01febca80922": {
-          "type": "review",
-          "settings": {
-            "review_text": "Rich, complex, and incredibly addictive. It balances perfectly between being bold and sophisticated. My new signature scent.",
-            "author_name": "Julian H.",
-            "show_verified": true
-          }
-        },
-        "fa3194af-c89a-478b-9042-6bc9126dfd70": {
-          "type": "review",
-          "settings": {
-            "review_text": "I was hesitant to buy fragrance online without smelling it first, but the Scent Quiz was remarkably accurate. I am obsessed.",
-            "author_name": "Claire M.",
-            "show_verified": true
-          }
-        },
-        "d10114c9-1a79-4449-91bf-6f55619fe77f": {
-          "type": "review",
-          "settings": {
-            "review_text": "Exudes pure confidence. One spray lasts over 12 hours. The dry down into the warm vanilla and amber is incredible.",
-            "author_name": "David L.",
-            "show_verified": true
-          }
-        },
-        "9ae57000-dc7e-4c4a-b264-db8598778494": {
-          "type": "review",
-          "settings": {
-            "review_text": "Finally, a luxury perfume that doesn't smell like a department store. Unique, artistic, and deeply personal.",
-            "author_name": "Isabella K.",
-            "show_verified": true
-          }
-        },
-        "76b528a9-6869-4c91-b3a4-9437f33c0779": {
-          "type": "review",
-          "settings": {
-            "review_text": "I bought this for my wife based on the heart notes listed. She absolutely loves it. Fast shipping and gorgeous packaging.",
-            "author_name": "Michael B.",
-            "show_verified": true
-          }
-        },
-        "7559f525-d479-45cf-a02f-5b5413bfdea9": {
-          "type": "review",
-          "settings": {
-            "review_text": "The complimentary 2ml sample was such a thoughtful touch! I knew instantly I was going to keep the full bottle.",
-            "author_name": "Elena P.",
-            "show_verified": true
-          }
-        },
-        "c08188e7-421b-4cea-882e-8c08d1c83e6e": {
-          "type": "review",
-          "settings": {
-            "review_text": "Intoxicating from the first spritz. I've completely abandoned my old designer colognes for this. 10/10.",
-            "author_name": "Nathan W.",
-            "show_verified": true
-          }
-        }
-      },
-      "block_order": [
-        "r1",
-        "r2",
-        "r3",
-        "r4",
-        "review_8g749Q",
-        "r5",
-        "r6",
-        "r7",
-        "review_jgiaEk",
-        "r8",
-        "885666d9-2026-447a-ade2-01febca80922",
-        "fa3194af-c89a-478b-9042-6bc9126dfd70",
-        "d10114c9-1a79-4449-91bf-6f55619fe77f",
-        "9ae57000-dc7e-4c4a-b264-db8598778494",
-        "76b528a9-6869-4c91-b3a4-9437f33c0779",
-        "7559f525-d479-45cf-a02f-5b5413bfdea9",
-        "c08188e7-421b-4cea-882e-8c08d1c83e6e"
-      ],
-      "settings": {
-        "title": "Testimonials",
-        "bg_color": "#dfe7e8",
-        "text_color": "#121212",
-        "padding_top": 60,
-        "padding_bottom": 60
       }
     },
     "lifestyle": {
@@ -409,7 +197,8 @@
         "mobile_content_alignment": "left",
         "padding_top": 36,
         "padding_bottom": 36
-      }
+      },
+      "disabled": true
     },
     "final_cta": {
       "type": "rich-text",
@@ -424,8 +213,8 @@
         "b": {
           "type": "button",
           "settings": {
-            "button_label": "Shop All",
-            "button_link": "shopify://collections/all",
+            "button_label": "Shop All Fragrances",
+            "button_link": "shopify://collections/fragrances",
             "button_style_secondary": false,
             "button_label_2": "",
             "button_link_2": "",
@@ -460,15 +249,309 @@
         "horizontal_dst_to_edge": 20,
         "vertical_dst_to_edge": 20
       }
+    },
+    "trust_bar": {
+      "type": "shmni-trust-bar",
+      "blocks": {
+        "promo_cyber": {
+          "type": "promo",
+          "settings": {
+            "text": "Cyber Monday: <strong>20% off</strong> with code <strong>CYBER20</strong> · ends Dec 1",
+            "start_date": "2026-11-30",
+            "end_date": "2026-12-01"
+          }
+        },
+        "promo_gift": {
+          "type": "promo",
+          "settings": {
+            "text": "Holiday offer: <strong>15% off $60+</strong> with code <strong>GIFT15</strong> · through Dec 20",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-20"
+          }
+        },
+        "t1": {
+          "type": "item",
+          "settings": {
+            "title": "Free US shipping",
+            "text": "On orders over $90"
+          }
+        },
+        "t2": {
+          "type": "item",
+          "settings": {
+            "title": "Ships in 1–3 days",
+            "text": "Tracking sent by email"
+          }
+        },
+        "t3": {
+          "type": "item",
+          "settings": {
+            "title": "Try from $5",
+            "text": "2ml samples of every scent"
+          }
+        },
+        "t4": {
+          "type": "item",
+          "settings": {
+            "title": "Easy returns",
+            "text": "Unopened bottles, 30 days"
+          }
+        }
+      },
+      "block_order": [
+        "promo_cyber",
+        "promo_gift",
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "gift_sets": {
+      "type": "shmni-tile-grid",
+      "blocks": {
+        "g1": {
+          "type": "product",
+          "settings": {
+            "product": "holiday-discovery-set",
+            "label": "Discovery Set",
+            "subtitle": "Pick any 5 scents · 2ml each",
+            "badge": "Best for gifting"
+          }
+        },
+        "g2": {
+          "type": "product",
+          "settings": {
+            "product": "travel-trio-gift-set",
+            "label": "Travel Trio",
+            "subtitle": "Pick any 3 scents · 5ml each"
+          }
+        },
+        "g3": {
+          "type": "collection",
+          "settings": {
+            "collection": "perfume-gifts-under-75",
+            "label": "Full-Size Bottles · $65",
+            "subtitle": "60ml perfume gifts under $75"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ],
+      "settings": {
+        "title": "Holiday Perfume Gift Sets",
+        "heading_size": "h1",
+        "text": "Not sure what they wear? Let them choose. Build a set of samples or travel sizes, from $20.",
+        "columns_desktop": 3,
+        "columns_mobile": "2",
+        "swipe_on_mobile": true,
+        "image_fit": "cover",
+        "show_price": true,
+        "button_label": "",
+        "button_link": "",
+        "color_scheme": "scheme-1",
+        "padding_top": 44,
+        "padding_bottom": 36
+      }
+    },
+    "shop_by_scent": {
+      "type": "shmni-tile-grid",
+      "blocks": {
+        "s1": {
+          "type": "collection",
+          "settings": {
+            "collection": "vanilla-gourmand-perfumes",
+            "label": "Vanilla & Gourmand",
+            "subtitle": "Sweet, warm and cozy"
+          }
+        },
+        "s2": {
+          "type": "collection",
+          "settings": {
+            "collection": "oud-amber-perfumes",
+            "label": "Oud & Amber",
+            "subtitle": "Rich, smoky and bold"
+          }
+        },
+        "s3": {
+          "type": "collection",
+          "settings": {
+            "collection": "perfume-gifts-under-75",
+            "label": "Gifts Under $75",
+            "subtitle": "Every full-size bottle"
+          }
+        },
+        "s4": {
+          "type": "collection",
+          "settings": {
+            "collection": "men",
+            "label": "Men's Perfumes"
+          }
+        },
+        "s5": {
+          "type": "collection",
+          "settings": {
+            "collection": "women",
+            "label": "Women's Perfumes"
+          }
+        },
+        "s6": {
+          "type": "collection",
+          "settings": {
+            "collection": "unisex",
+            "label": "Unisex Perfumes"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6"
+      ],
+      "settings": {
+        "title": "Shop Perfume by Scent",
+        "heading_size": "h1",
+        "text": "",
+        "columns_desktop": 3,
+        "columns_mobile": "2",
+        "image_fit": "cover",
+        "show_price": false,
+        "button_label": "Shop All Fragrances",
+        "button_link": "shopify://collections/fragrances",
+        "color_scheme": "scheme-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "seo_intro": {
+      "type": "rich-text",
+      "blocks": {
+        "h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Luxury-Inspired Perfumes at an Honest Price",
+            "heading_size": "h1"
+          }
+        },
+        "t": {
+          "type": "text",
+          "settings": {
+            "text": "<p>SHMNI makes luxury-inspired perfumes for men, women and everyone in between. Every scent comes as a 60ml bottle for $65, a 5ml travel size for $10 or a 2ml sample for $5, so you can try a fragrance before you buy the full bottle. Explore warm <a href=\"/collections/vanilla-gourmand-perfumes\" title=\"Vanilla and gourmand perfumes\">vanilla and gourmand perfumes</a>, rich <a href=\"/collections/oud-amber-perfumes\" title=\"Oud and amber perfumes\">oud and amber perfumes</a>, or browse <a href=\"/collections/perfume-gifts-under-75\" title=\"Perfume gifts under $75\">perfume gifts under $75</a> for the holidays.</p>",
+            "text_style": "body"
+          }
+        }
+      },
+      "block_order": [
+        "h",
+        "t"
+      ],
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-2",
+        "full_width": true,
+        "padding_top": 44,
+        "padding_bottom": 44
+      }
+    },
+    "faq": {
+      "type": "collapsible-content",
+      "blocks": {
+        "faq1": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What does “inspired by” mean?",
+            "icon": "none",
+            "row_content": "<p>Each SHMNI fragrance is our take on the scent style of a well-known designer perfume. SHMNI is not affiliated with or endorsed by those brands. Their names are only used to describe the scent style.</p>"
+          }
+        },
+        "faq2": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What sizes and prices do you offer?",
+            "icon": "none",
+            "row_content": "<p>Every scent comes in a 2ml sample ($5), a 5ml travel size ($10) and a 60ml bottle ($65).</p>"
+          }
+        },
+        "faq3": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How do the gift sets work?",
+            "icon": "none",
+            "row_content": "<p>The <a href=\"/products/holiday-discovery-set\">Discovery Set</a> ($20) lets you pick any 5 scents as 2ml samples. The <a href=\"/products/travel-trio-gift-set\">Travel Trio</a> ($25) lets you pick any 3 scents as 5ml travel sizes.</p>"
+          }
+        },
+        "faq4": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How fast do you ship?",
+            "icon": "none",
+            "row_content": "<p>Orders ship within 1–3 business days, and standard delivery usually takes 3–7 business days after that. Shipping is free on US orders over $90. We currently ship within the United States.</p>"
+          }
+        },
+        "faq5": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What is your return policy?",
+            "icon": "none",
+            "row_content": "<p>Unopened, unused 60ml bottles can be returned within 30 days of delivery. Samples and gift sets are final sale. If an order arrives damaged or wrong, email us within 7 days and we'll make it right. See the full <a href=\"/policies/refund-policy\">refund policy</a>.</p>"
+          }
+        },
+        "faq6": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Not sure which scent to pick?",
+            "icon": "none",
+            "row_content": "<p>Start with a Discovery Set and try five scents for $20, or browse by scent family: <a href=\"/collections/vanilla-gourmand-perfumes\">Vanilla &amp; Gourmand</a> or <a href=\"/collections/oud-amber-perfumes\">Oud &amp; Amber</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq1",
+        "faq2",
+        "faq3",
+        "faq4",
+        "faq5",
+        "faq6"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "Frequently Asked Questions",
+        "heading_size": "h1",
+        "heading_alignment": "center",
+        "layout": "none",
+        "color_scheme": "scheme-1",
+        "container_color_scheme": "scheme-2",
+        "faq_schema": true,
+        "open_first_collapsible_row": false,
+        "image_ratio": "adapt",
+        "desktop_layout": "image_second",
+        "padding_top": 44,
+        "padding_bottom": 44
+      }
     }
   },
   "order": [
     "background_video_HHrHei",
+    "trust_bar",
+    "gift_sets",
     "best_sellers",
+    "shop_by_scent",
     "why_shmni",
-    "signature_collections",
-    "custom_testimonials",
     "lifestyle",
+    "seo_intro",
+    "faq",
     "image_with_text_ncHqWb",
     "final_cta",
     "ss_back_to_top_button_pKpi8j"
