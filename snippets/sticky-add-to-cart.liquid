@@ -55,6 +55,11 @@
     cursor: pointer;
     flex-shrink: 0;
   }
+  .sticky-atc-button.is-disabled {
+    opacity: .5;
+    cursor: pointer;
+  }
+
   @media screen and (min-width: 769px) {
     .sticky-atc-bar {
       display: none !important;
@@ -81,15 +86,30 @@
     
     if (!mainSubmitButton) return;
 
+    // Mirror the main button: label and enabled/disabled state (e.g. the gift set picker's "Pick 3 more").
+    function mainLabel() {
+      var span = mainSubmitButton.querySelector('span');
+      return ((span || mainSubmitButton).textContent || '').trim();
+    }
+    function syncSticky() {
+      var off = mainSubmitButton.disabled || mainSubmitButton.getAttribute('aria-disabled') === 'true';
+      stickyButton.classList.toggle('is-disabled', off);
+      stickyButton.setAttribute('aria-disabled', off ? 'true' : 'false');
+      var label = mainLabel();
+      if (label) stickyButton.textContent = label;
+    }
+    new MutationObserver(syncSticky).observe(mainSubmitButton, { attributes: true, attributeFilter: ['disabled', 'aria-disabled'], childList: true, subtree: true, characterData: true });
+    syncSticky();
+
     stickyButton.addEventListener('click', function(e) {
       e.preventDefault();
+      if (stickyButton.classList.contains('is-disabled')) {
+        // Not ready (e.g. scents still to pick): take the shopper to where they finish it.
+        var target = document.querySelector('.ds-builder') || mainSubmitButton;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       mainSubmitButton.click();
-      
-      var originalText = stickyButton.innerText;
-      stickyButton.innerText = 'Adding...';
-      setTimeout(function() {
-        stickyButton.innerText = originalText;
-      }, 2000);
     });
 
     var observer = new IntersectionObserver(function(entries) {
