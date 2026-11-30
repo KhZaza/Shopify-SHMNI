@@ -128,7 +128,10 @@
     },
     { "type": "inline_richtext", "id": "text", "label": "Intro text" },
     { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 6, "step": 1, "default": 3 },
-    { "type": "range", "id": "columns_mobile", "label": "Columns on mobile", "min": 1, "max": 2, "step": 1, "default": 2 },
+    {
+      "type": "select", "id": "columns_mobile", "label": "Columns on mobile", "default": "2",
+      "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" } ]
+    },
     {
       "type": "select", "id": "image_fit", "label": "Image fit", "default": "cover",
       "options": [ { "value": "cover", "label": "Fill tile" }, { "value": "contain", "label": "Show whole image" } ]
