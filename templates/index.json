@@ -15,7 +15,9 @@
         "video_qzPHYi": {
           "type": "video",
           "settings": {
-            "video_link": "https://cdn.shopify.com/videos/c/o/v/07a07bfd00644b8384e776d113d18456.mp4",
+            "video_link": "https://cdn.shopify.com/videos/c/vp/07a07bfd00644b8384e776d113d18456/07a07bfd00644b8384e776d113d18456.HD-720p-2.1Mbps-31945345.mp4",
+            "video_link_mobile": "https://cdn.shopify.com/videos/c/vp/07a07bfd00644b8384e776d113d18456/07a07bfd00644b8384e776d113d18456.SD-480p-1.0Mbps-31945345.mp4",
+            "poster_url": "https://cdn.shopify.com/s/files/1/0709/0195/6832/files/preview_images/07a07bfd00644b8384e776d113d18456.thumbnail.0000000000.jpg?v=1721288792&width=1600",
             "video_image": "shopify://shop_images/SHMNI_logo_black.png",
             "title": "The Gift That Smells Like Luxury",
             "text": "<p>Holiday gifts from $5 samples to full 60ml bottles.</p>",
