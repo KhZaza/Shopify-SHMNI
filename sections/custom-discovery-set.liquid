@@ -57,7 +57,7 @@
           {%- assign short = p.title | remove_first: 'Inspired by ' | split: ' Perfume' | first -%}
           {%- assign notes = '' -%}
           {%- if p.title contains 'Perfume:' -%}{%- assign notes = p.title | split: 'Perfume:' | last | strip -%}{%- endif -%}
-          <button type="button" class="ds-card" aria-pressed="false" title="{{ p.title | escape }}" data-title="{{ p.title | escape }}" data-search="{{ p.title | downcase | escape }}">
+          <button type="button" class="ds-card" aria-pressed="false" title="{{ p.title | escape }}" data-title="{{ p.title | escape }}" data-handle="{{ p.handle | escape }}" data-search="{{ p.title | downcase | escape }}">
             {%- if p.featured_image -%}
               <img src="{{ p.featured_image | image_url: width: 400 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" width="400" height="400" loading="lazy">
             {%- else -%}
@@ -163,6 +163,21 @@
         }
       }, true);
     }
+    // Pre-pick scents passed from the scent quiz, e.g. ?picks=handle-1,handle-2
+    try {
+      var pre = new URLSearchParams(window.location.search).get('picks');
+      if (pre) {
+        pre.split(',').forEach(function (h) {
+          if (picks.length >= max) return;
+          var c = root.querySelector('.ds-card[data-handle="' + h.replace(/[^a-z0-9-]/gi, '') + '"]');
+          if (c && picks.indexOf(c.getAttribute('data-title')) === -1) {
+            picks.push(c.getAttribute('data-title'));
+            c.setAttribute('aria-pressed', 'true');
+          }
+        });
+        if (picks.length) msgEl.textContent = 'Your quiz matches are picked. Tap any scent to swap it.';
+      }
+    } catch (err) {}
     render();
   })();
 </script>

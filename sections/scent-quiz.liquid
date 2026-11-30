@@ -1,990 +1,352 @@
+{%- comment -%}
+  Scent quiz.
+  Every in-stock product with product type "Perfume" is scored in the browser against the shopper's answers,
+  using the product's own tags (scent families + men/women/unisex), the Best Sellers collection,
+  and the Top / Heart / Base notes from its description. No hard-coded product list: new products,
+  renamed handles and stock changes are picked up automatically.
+{%- endcomment -%}
+
 <style>
-  .scent-quiz-container {
-    max-width: 800px;
-    margin: 60px auto;
-    padding: 40px 20px;
-    text-align: center;
-    font-family: inherit;
+  #sq-{{ section.id }} { padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; }
+  #sq-{{ section.id }} .sq-wrap { max-width: 1040px; margin: 0 auto; text-align: center; }
+  #sq-{{ section.id }} .sq-step { display: none; }
+  #sq-{{ section.id }} .sq-step.is-active { display: block; animation: sqIn .35s ease; }
+  @keyframes sqIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #sq-{{ section.id }} .sq-kicker { font-size: 1.3rem; letter-spacing: .12em; text-transform: uppercase; opacity: .65; margin: 0 0 8px; }
+  #sq-{{ section.id }} .sq-q { margin: 0 0 8px; }
+  #sq-{{ section.id }} .sq-hint { margin: 0 auto 28px; opacity: .75; max-width: 560px; }
+  #sq-{{ section.id }} .sq-bar { height: 3px; background: rgba(var(--color-foreground), .1); border-radius: 3px; max-width: 320px; margin: 0 auto 28px; overflow: hidden; }
+  #sq-{{ section.id }} .sq-bar span { display: block; height: 100%; background: rgb(var(--color-foreground)); transition: width .3s ease; }
+
+  #sq-{{ section.id }} .sq-opts { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 auto; max-width: 620px; }
+  @media screen and (min-width: 750px) {
+    #sq-{{ section.id }} .sq-opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  .quiz-step {
-    display: none;
-    animation: fadeIn 0.5s ease;
+  #sq-{{ section.id }} .sq-opt { position: relative; width: 100%; aspect-ratio: 1 / 1; border: 1px solid rgba(var(--color-foreground), .15); border-radius: 10px; background: var(--sq-bg, #f4f2f2); color: #121212; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; padding: 16px; font: inherit; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  #sq-{{ section.id }} .sq-opt:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  #sq-{{ section.id }} .sq-opt:focus-visible { outline: 2px solid #121212; outline-offset: 3px; }
+  #sq-{{ section.id }} .sq-opt[aria-pressed="true"] { border: 2px solid #121212; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  #sq-{{ section.id }} .sq-opt[aria-pressed="true"]::after { content: "\2713"; position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: #121212; color: #fff; font-size: 1.4rem; line-height: 26px; text-align: center; }
+  #sq-{{ section.id }} .sq-opt-name { font-size: 1.8rem; font-weight: 600; line-height: 1.2; }
+  #sq-{{ section.id }} .sq-opt-sub { font-size: 1.3rem; opacity: .75; line-height: 1.35; margin-top: 4px; }
+  #sq-{{ section.id }} .sq-opts--short .sq-opt { aspect-ratio: auto; min-height: 96px; justify-content: center; }
+
+  #sq-{{ section.id }} .sq-nav { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 28px; flex-wrap: wrap; }
+  #sq-{{ section.id }} .sq-back { background: none; border: 0; text-decoration: underline; cursor: pointer; font: inherit; color: inherit; opacity: .75; padding: 8px; }
+  #sq-{{ section.id }} .sq-btn[disabled] { opacity: .4; pointer-events: none; }
+
+  #sq-{{ section.id }} .sq-results { display: grid; gap: 24px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; text-align: left; }
+  @media screen and (min-width: 750px) {
+    #sq-{{ section.id }} .sq-results { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
   }
-  .quiz-step.active {
-    display: block;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .quiz-title {
-    font-size: 32px;
-    margin-bottom: 15px;
-    font-weight: 600;
-  }
-  .quiz-subtitle {
-    font-size: 16px;
-    color: #666;
-    margin-bottom: 40px;
-  }
-  .quiz-options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 30px;
-  }
-  @media (max-width: 600px) {
-    .quiz-options { grid-template-columns: 1fr; }
-  }
-  .quiz-btn {
-    padding: 20px;
-    border: 1px solid #121212;
-    background: transparent;
-    color: #121212;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-radius: 4px;
-  }
-  .quiz-btn:hover {
-    background: #121212;
-    color: #fff;
-  }
-  .loading-spinner {
-    width: 50px;
-    height: 50px;
-    border: 3px solid #f3f3f3;
-    border-top: 3px solid #121212;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin: 40px auto;
-  }
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 30px;
-    margin-top: 40px;
-  }
-  .result-card {
-    text-align: left;
-    border: 1px solid #e0e0e0;
-    padding: 15px;
-    border-radius: 8px;
-    animation: fadeIn 0.5s ease;
-  }
-  .result-image {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    margin-bottom: 15px;
-    background: #f4f4f4;
-  }
-  .result-title {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 5px;
-  }
-  .result-desc {
-    font-size: 13px;
-    color: #666;
-    margin-bottom: 15px;
-    line-height: 1.4;
-  }
-  .result-atc {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    background: #121212;
-    color: #fff;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: 4px;
-    transition: background 0.3s;
-  }
-  .result-atc:hover { background: #333; }
+  #sq-{{ section.id }} .sq-media { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: #f4f2f2; }
+  #sq-{{ section.id }} .sq-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  #sq-{{ section.id }} .sq-media:hover img { transform: scale(1.04); }
+  #sq-{{ section.id }} .sq-badge { position: absolute; top: 10px; left: 10px; background: #121212; color: #fff; font-size: 1.2rem; letter-spacing: .04em; padding: 4px 10px; border-radius: 20px; }
+  #sq-{{ section.id }} .sq-name { margin: 12px 0 6px; font-size: 1.7rem; font-weight: 600; line-height: 1.25; }
+  #sq-{{ section.id }} .sq-name a { color: inherit; text-decoration: none; }
+  #sq-{{ section.id }} .sq-notes { margin: 0; padding: 0; list-style: none; font-size: 1.3rem; line-height: 1.45; }
+  #sq-{{ section.id }} .sq-notes li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #sq-{{ section.id }} .sq-notes b { font-weight: 600; display: inline-block; min-width: 44px; }
+  #sq-{{ section.id }} .sq-why { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  #sq-{{ section.id }} .sq-chip { font-size: 1.15rem; border: 1px solid rgba(var(--color-foreground), .2); border-radius: 20px; padding: 2px 9px; }
+  #sq-{{ section.id }} .sq-actions { display: grid; gap: 8px; margin-top: 12px; }
+  #sq-{{ section.id }} .sq-actions form { margin: 0; }
+  #sq-{{ section.id }} .sq-actions .button { width: 100%; min-height: 4.2rem; font-size: 1.35rem; padding: 0 10px; }
+
+  #sq-{{ section.id }} .sq-set { margin: 40px auto 0; padding: 24px; border-radius: 10px; background: #f4f2f2; color: #121212; max-width: 760px; display: grid; gap: 16px; align-items: center; text-align: left; }
+  @media screen and (min-width: 750px) { #sq-{{ section.id }} .sq-set { grid-template-columns: 1fr auto; } }
+  #sq-{{ section.id }} .sq-set h3 { margin: 0 0 4px; }
+  #sq-{{ section.id }} .sq-set p { margin: 0; opacity: .8; }
+  #sq-{{ section.id }} .sq-empty { margin: 24px 0; }
 </style>
 
-<div class="scent-quiz-container" id="ScentQuiz">
-  
-  <div class="quiz-step active" id="step-0">
-    <h2 class="quiz-title">{{ section.settings.heading }}</h2>
-    <p class="quiz-subtitle">{{ section.settings.subheading }}</p>
-    <button class="quiz-btn" style="width: 200px; margin: 0 auto; display: block;" onclick="nextStep(1)">Start Quiz</button>
-  </div>
+{%- comment -%} Option tile colours: soft, light tints so the dark text stays readable. {%- endcomment -%}
+<div id="sq-{{ section.id }}" class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width sq-wrap">
 
-  <div class="quiz-step" id="step-1">
-    <h2 class="quiz-title">Who are you shopping for?</h2>
-    <div class="quiz-options">
-      <button class="quiz-btn" onclick="saveAnswer('gender', 'men', 2)">Men</button>
-      <button class="quiz-btn" onclick="saveAnswer('gender', 'women', 2)">Women</button>
-      <button class="quiz-btn" style="grid-column: 1 / -1;" onclick="saveAnswer('gender', 'unisex', 2)">Unisex / Doesn't Matter</button>
+    <div class="sq-step is-active" data-step="intro">
+      <h1 class="sq-q h1">{{ section.settings.heading | escape }}</h1>
+      <p class="sq-hint">{{ section.settings.subheading | escape }}</p>
+      <button type="button" class="button sq-btn" data-go="who">Start the quiz</button>
     </div>
-  </div>
 
-  <div class="quiz-step" id="step-2">
-    <h2 class="quiz-title">What is your ideal vibe?</h2>
-    <div class="quiz-options">
-      <button class="quiz-btn" onclick="saveAnswer('vibe', 'fresh', 3)">Fresh & Clean</button>
-      <button class="quiz-btn" onclick="saveAnswer('vibe', 'dark', 3)">Dark & Mysterious</button>
-      <button class="quiz-btn" onclick="saveAnswer('vibe', 'sweet', 3)">Sweet & Warm</button>
-      <button class="quiz-btn" onclick="saveAnswer('vibe', 'floral', 3)">Floral & Elegant</button>
+    <div class="sq-step" data-step="who">
+      <div class="sq-bar" aria-hidden="true"><span style="width:25%"></span></div>
+      <p class="sq-kicker">Question 1 of 4</p>
+      <h2 class="sq-q">Who are you shopping for?</h2>
+      <p class="sq-hint">Unisex scents are included in every answer.</p>
+      <ul class="sq-opts sq-opts--3 sq-opts--short">
+        <li><button type="button" class="sq-opt" data-q="who" data-v="men" style="--sq-bg:#e7ecf2"><span class="sq-opt-name">Him</span><span class="sq-opt-sub">Men's and unisex scents</span></button></li>
+        <li><button type="button" class="sq-opt" data-q="who" data-v="women" style="--sq-bg:#f5e8ea"><span class="sq-opt-name">Her</span><span class="sq-opt-sub">Women's and unisex scents</span></button></li>
+        <li><button type="button" class="sq-opt" data-q="who" data-v="any" style="--sq-bg:#efece6"><span class="sq-opt-name">Anyone</span><span class="sq-opt-sub">Show me everything</span></button></li>
+      </ul>
     </div>
-  </div>
 
-  <div class="quiz-step" id="step-3">
-    <h2 class="quiz-title">When will you wear this most?</h2>
-    <div class="quiz-options">
-      <button class="quiz-btn" onclick="saveAnswer('occasion', 'everyday', 'loading')">Everyday / Office</button>
-      <button class="quiz-btn" onclick="saveAnswer('occasion', 'date', 'loading')">Date Night</button>
-      <button class="quiz-btn" style="grid-column: 1 / -1;" onclick="saveAnswer('occasion', 'special', 'loading')">Special Occasions</button>
+    <div class="sq-step" data-step="vibe">
+      <div class="sq-bar" aria-hidden="true"><span style="width:50%"></span></div>
+      <p class="sq-kicker">Question 2 of 4</p>
+      <h2 class="sq-q">Which scents pull you in?</h2>
+      <p class="sq-hint">Pick one or two.</p>
+      <ul class="sq-opts sq-opts--3">
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="fresh" aria-pressed="false" style="--sq-bg:#e3f0ec"><span class="sq-opt-name">Fresh &amp; citrus</span><span class="sq-opt-sub">Bergamot, grapefruit, lemon, sea air</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="sweet" aria-pressed="false" style="--sq-bg:#f6ecdf"><span class="sq-opt-name">Sweet &amp; cozy</span><span class="sq-opt-sub">Vanilla, caramel, tonka, praline</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="floral" aria-pressed="false" style="--sq-bg:#f6e6ea"><span class="sq-opt-name">Floral &amp; rosy</span><span class="sq-opt-sub">Rose, jasmine, orange blossom</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="fruity" aria-pressed="false" style="--sq-bg:#f7e9e1"><span class="sq-opt-name">Juicy &amp; fruity</span><span class="sq-opt-sub">Pineapple, lychee, berries, apple</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="woody" aria-pressed="false" style="--sq-bg:#ebe6df"><span class="sq-opt-name">Warm &amp; woody</span><span class="sq-opt-sub">Cedar, sandalwood, amber, leather</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="vibe" data-v="oud" aria-pressed="false" style="--sq-bg:#e6e1e6"><span class="sq-opt-name">Rich oud &amp; spice</span><span class="sq-opt-sub">Oud, saffron, tobacco, incense</span></button></li>
+      </ul>
+      <div class="sq-nav">
+        <button type="button" class="sq-back" data-go="who">Back</button>
+        <button type="button" class="button sq-btn" data-next="vibe" data-go="when" disabled>Next</button>
+      </div>
     </div>
-  </div>
 
-  <div class="quiz-step" id="step-loading">
-    <div class="loading-spinner"></div>
-    <h2 class="quiz-title" style="font-size: 24px;">Analyzing Scent Profile...</h2>
-  </div>
+    <div class="sq-step" data-step="when">
+      <div class="sq-bar" aria-hidden="true"><span style="width:75%"></span></div>
+      <p class="sq-kicker">Question 3 of 4</p>
+      <h2 class="sq-q">When will it be worn most?</h2>
+      <p class="sq-hint">Lighter scents suit the day, deeper ones suit the evening.</p>
+      <ul class="sq-opts sq-opts--3 sq-opts--short">
+        <li><button type="button" class="sq-opt" data-q="when" data-v="day" style="--sq-bg:#eef2e6"><span class="sq-opt-name">Every day</span><span class="sq-opt-sub">Work, errands, the gym</span></button></li>
+        <li><button type="button" class="sq-opt" data-q="when" data-v="date" style="--sq-bg:#f5e8ea"><span class="sq-opt-name">Date night</span><span class="sq-opt-sub">Close-up, warm and inviting</span></button></li>
+        <li><button type="button" class="sq-opt" data-q="when" data-v="event" style="--sq-bg:#e6e1e6"><span class="sq-opt-name">Big nights out</span><span class="sq-opt-sub">Parties, weddings, holidays</span></button></li>
+      </ul>
+      <div class="sq-nav"><button type="button" class="sq-back" data-go="vibe">Back</button></div>
+    </div>
 
-  <div class="quiz-step" id="step-results">
-    <h2 class="quiz-title">Your Signature Scents</h2>
-    <p class="quiz-subtitle">Based on your answers, our AI-powered engine recommends these matches.</p>
-    
-    <div class="results-grid" id="quiz-results-container">
-      <!-- Injected by JS -->
+    <div class="sq-step" data-step="avoid">
+      <div class="sq-bar" aria-hidden="true"><span style="width:100%"></span></div>
+      <p class="sq-kicker">Question 4 of 4</p>
+      <h2 class="sq-q">Anything to leave out?</h2>
+      <p class="sq-hint">Pick any you don't like, or skip.</p>
+      <ul class="sq-opts sq-opts--3 sq-opts--short">
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="oud" aria-pressed="false"><span class="sq-opt-name">Oud</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="sweet" aria-pressed="false"><span class="sq-opt-name">Very sweet</span><span class="sq-opt-sub">Vanilla, gourmand</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="floral" aria-pressed="false"><span class="sq-opt-name">Florals</span><span class="sq-opt-sub">Rose, floral</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="smoky" aria-pressed="false"><span class="sq-opt-name">Smoky</span><span class="sq-opt-sub">Tobacco, leather</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="spicy" aria-pressed="false"><span class="sq-opt-name">Spicy</span><span class="sq-opt-sub">Pepper, saffron, cardamom</span></button></li>
+        <li><button type="button" class="sq-opt" data-multi="avoid" data-v="fruity" aria-pressed="false"><span class="sq-opt-name">Fruity</span></button></li>
+      </ul>
+      <div class="sq-nav">
+        <button type="button" class="sq-back" data-go="when">Back</button>
+        <button type="button" class="button sq-btn" data-show-results>Show my matches</button>
+      </div>
     </div>
-    
-    <div id="no-results-msg" style="display:none; margin-top: 40px;">
-      <p>We couldn't find a perfect 3-match, but you can explore our best sellers!</p>
-      <a href="/collections/all" class="quiz-btn" style="display:inline-block; text-decoration:none;">Shop All</a>
+
+    <div class="sq-step" data-step="results">
+      <h2 class="sq-q">Your matches</h2>
+      <p class="sq-hint" data-summary></p>
+      <ul class="sq-results" data-results></ul>
+      <p class="sq-empty" data-empty hidden>Nothing in stock fits all of those answers. Try leaving fewer things out, or <a href="{{ routes.all_products_collection_url }}">browse every scent</a>.</p>
+      <div class="sq-set" data-set hidden>
+        <div>
+          <h3>Can't pick just one?</h3>
+          <p>Try five of your matches in 2ml vials with the {{ section.settings.set_price | escape }} Discovery Set. We've pre-picked them for you.</p>
+        </div>
+        <a class="button" href="#" data-set-link>Build my Discovery Set</a>
+      </div>
+      <div class="sq-nav"><button type="button" class="sq-back" data-restart>Retake the quiz</button></div>
     </div>
-    
-    <button class="quiz-btn" style="margin-top: 40px; border-color: transparent; text-decoration: underline;" onclick="resetQuiz()">Retake Quiz</button>
+
   </div>
 </div>
 
 <script>
-  // 1. Static AI Dictionary (Sourced from CSV Notes Analysis)
-  var aiDictionary = {
-  "inspired-by-tilia-copy": {
-    "short_desc": "Pink Pepper, Bergamot, Geranium",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-blue-talisman-copy": {
-    "short_desc": "Lime Linden Blossom, Jasmine Sambac, Broom",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-nior-exreme-copy": {
-    "short_desc": "Pear, Bergamot, Mandarin Orange, Ginger",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-nior-exreme": {
-    "short_desc": "Cardamom, Nutmeg, Saffron, Mandarin Orange, Neroli",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-delina-copy": {
-    "short_desc": "Galbanum, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-guidance-46-copy": {
-    "short_desc": "Litchi, Rhubarb, Bergamot, Nutmeg, Black Currant",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-guidance-46": {
-    "short_desc": "Rose Water, Pear, Hazelnut, Bitter Almond, Frankincense, Pin",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-gentle-fluidity-silver-copy": {
-    "short_desc": "Saffron, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-eros-copy": {
-    "short_desc": "Juniper Berries, Nutmeg, Bergamot, Pineapple",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-angels-share-copy": {
-    "short_desc": "Mint, Green Apple, Lemon",
-    "gender": "unisex",
-    "vibe": "sweet",
-    "occasion": "date"
-  },
-  "inspired-by-atomic-rose-copy": {
-    "short_desc": "Cogna",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-yum-boujee-marshmallow-81-copy": {
-    "short_desc": "Pink Pepper, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-arabians-tonka-copy": {
-    "short_desc": "Freesia, Italian Lemon, Nectarine Blossom, Apple",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-hypnotic-poison-copy": {
-    "short_desc": "Saffron, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-bianco-latte-copy": {
-    "short_desc": "Coconut, Plum, Apricot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-eden-sparkling-lychee-39-copy": {
-    "short_desc": "Caramel",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-starlight-copy": {
-    "short_desc": "Litchi, Black Currant, Red Apple, Italian Lemon",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-le-beau-flower-edition-copy": {
-    "short_desc": "Cardamom, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-le-beau-flower-edition": {
-    "short_desc": "Kumquat, Lemon",
-    "gender": "unisex",
-    "vibe": "sweet",
-    "occasion": "date"
-  },
-  "inspired-by-tobac-vanille-copy": {
-    "short_desc": "Truffle, Gardenia, Black Currant, YlangYlang, Jasmine, Berga",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-tobac-vanille": {
-    "short_desc": "Tobco Leaf, Spicy Notes",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-california-dream-copy": {
-    "short_desc": "Cinnamon, Orange Blossom, Cardamom, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-matiere-noire-copy": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-matiere-noire": {
-    "short_desc": "Blackcurrant Syrup, Watery Notes",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-vanilla-28-copy": {
-    "short_desc": "Spices, Cinnamon, Caraway, Fenugreek, Carrot Seeds",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-vanilla-28": {
-    "short_desc": "Vanilla Orchid, Jasmine",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-maracuja-copy": {
-    "short_desc": "Passionfruit, Fruity Notes, Turkish Rose, Saffron",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-le-beau-paradise-garden-copy": {
-    "short_desc": "Vanilla, Pear, Marshmallow, Rum, Violet Leaves, YlangYlang",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-imagination-2": {
-    "short_desc": "Citron, Calabrian bergamot, Sicilian Orange",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-hero-edp-copy": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-hero-edp": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "any",
-    "occasion": "everyday"
-  },
-  "inspired-by-god-of-fire": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-stellar-times-copy": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "fresh",
-    "occasion": "everyday"
-  },
-  "inspired-by-palatine-copy": {
-    "short_desc": "Freesia, Cyclamen, Rhubrub",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-rosewood": {
-    "short_desc": "Raspberry, Quince",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-grand-soir": {
-    "short_desc": "Spanish Labdanum, Orange",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-ambre-nuit-esprit-de-parfum": {
-    "short_desc": "Cinnamon, Cardamom",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-her-elixir-de-parfum": {
-    "short_desc": "Strawberry, Blackberry",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-elysium": {
-    "short_desc": "Grapefruit, Lemon, Bergamot, Lime, Thyme, Artemisia, Galbanu",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-black-opium-over-red": {
-    "short_desc": "Cherry, Green Mandarin",
-    "gender": "unisex",
-    "vibe": "sweet",
-    "occasion": "date"
-  },
-  "inspired-by-palatine": {
-    "short_desc": "Pear, Bergamot, Mandarin",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oudgasm-rose-oud-16-eau-de-parfum-intense": {
-    "short_desc": "Geranium, Lemon, Pear",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-gaultier-divine-le-parfum": {
-    "short_desc": "Solar Notes, Lily",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-y-edp": {
-    "short_desc": "Apple, Ginger, Bergamot",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-caban": {
-    "short_desc": "elemi Pink Pepper Black Pepper",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-all-of-me-intense": {
-    "short_desc": "Black Iris, Jasmine Sambac",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-quattro-pizzi": {
-    "short_desc": "Davana, Rum, Pink Pepper, Coriander",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-gran-ballo": {
-    "short_desc": "Red Berries, Tangerine",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-maui-in-a-bottle-sweet-banana-37-eau-de-parfum": {
-    "short_desc": "Banana, Pear",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-sekushi-no-7": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "iykyk-2": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "musk-x-berry-copy": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "musk-x-berry": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-naxos-copy": {
-    "short_desc": "Palisander Rosewood, Lavender, Cinnamon, Apple",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-naxos": {
-    "short_desc": "Lavender, Bergamot, Lemon",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-centaurus": {
-    "short_desc": "Cinnamon, Tobacco, Cardamom, Pink Pepper",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-delphonos": {
-    "short_desc": "Almond, Incense, Pink Pepper, Black Pepper",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-song-in-the-wind-copy": {
-    "short_desc": "Incense, Rose",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-crush-on-me-copy": {
-    "short_desc": "Saffron, Raspberry, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-crush": {
-    "short_desc": "Ginger, Lime",
-    "gender": "unisex",
-    "vibe": "sweet",
-    "occasion": "date"
-  },
-  "creme-silk-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "zest-essence-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "oud-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "golden-dusk-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "island-bloom-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "540-car-freshener": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "ocean-breeze-car-freshener": {
-    "short_desc": "and",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-afternoon-swim": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-pacific-chill": {
-    "short_desc": "Citron, Mint, Orange, Lemon, Black Currant, Coriander",
-    "gender": "unisex",
-    "vibe": "floral",
-    "occasion": "any"
-  },
-  "inspired-by-voice-of-the-snake": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-molecule-02": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "any",
-    "occasion": "everyday"
-  },
-  "inspired-by-no-5-copy": {
-    "short_desc": "Apple, Pink Pepper, Rosemary, Saffron, Cloves",
-    "gender": "unisex",
-    "vibe": "floral",
-    "occasion": "any"
-  },
-  "inspired-by-myslf-copy": {
-    "short_desc": "Spices,Exotic floral notes",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "iykyk-1": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-ispahan": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-si-passione-intense-2024": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-myslf": {
-    "short_desc": "Calabrian bergamot, Bergamot",
-    "gender": "men",
-    "vibe": "floral",
-    "occasion": "any"
-  },
-  "inspired-by-supreme-bouquet": {
-    "short_desc": "Fruity Notes, Pear, Pink Pepper",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-born-in-roma": {
-    "short_desc": "Mineral notes, Violet Leaf, Salt",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-vanilla-s-x": {
-    "short_desc": "Bitter Almond",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-ombre-leather": {
-    "short_desc": "Cardamom",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-invictus-victory-elixir": {
-    "short_desc": "Lavender, Cardamom, Black Pepper",
-    "gender": "men",
-    "vibe": "sweet",
-    "occasion": "date"
-  },
-  "inspired-by-hacivat": {
-    "short_desc": "Pineapple, Grapefruit, Bergamot",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-ani": {
-    "short_desc": "Ginger, Bergamot, Pink Pepper, Green Notes",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-baccarat-rouge-540": {
-    "short_desc": "Saffron, Jasmine",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-stellar-times": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-ombre-nomade": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-black-phantom": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-smoking-hot": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-le-beau-le-parfum": {
-    "short_desc": "Pineapple, Iris, Ginger, Cypress",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-le-male-elixir": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-psychedelic-love": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-side-effect": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-santal-33": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "purple-wood": {
-    "short_desc": "Signature SHMNI Blend",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-sauvage-elixir": {
-    "short_desc": "Nutmeg, Cinnamon, Cardamom, Grapefruit",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-homme-intense": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "floral",
-    "occasion": "any"
-  },
-  "inspired-by-percival": {
-    "short_desc": "Bergamot, Mandarin, Pink Pepper",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-sedley": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-greenley": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-pegasus": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-layton": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-absolu-aventus": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "fresh",
-    "occasion": "everyday"
-  },
-  "inspired-by-himalaya": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-aventus": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-allure-homme-sport": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-bleu-de-chanel-parfum": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-tygar": {
-    "short_desc": "",
-    "gender": "men",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-for-greatness": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  },
-  "inspired-by-oud-satin-mood": {
-    "short_desc": "",
-    "gender": "unisex",
-    "vibe": "dark",
-    "occasion": "special"
-  }
-};
+  (function () {
+    var root = document.getElementById('sq-{{ section.id }}');
+    if (!root) return;
 
-  // 2. Real-Time Shopify Data (Fetched on page load to ensure Live URLs & Images)
-  var liveProducts = [];
-  
-  {% paginate collections['all'].products by 250 %}
-    {% for p in collections['all'].products %}
-      {% assign handle_downcase = p.handle | downcase %}
-      {% if handle_downcase contains 'car-freshener' or handle_downcase contains 'car-diffuser' %}
-        {% continue %}
-      {% endif %}
-      
-      liveProducts.push({
-        handle: {{ p.handle | json }},
-        title: {{ p.title | json }},
-        url: {{ p.url | json }},
-        image: {{ p.featured_image | image_url: width: 400 | json }}
+    // In-stock perfumes, read live from the store on every page load.
+    var products = [
+      {%- paginate collections.all.products by 250 -%}
+        {%- for p in collections.all.products -%}
+          {%- unless p.available -%}{%- continue -%}{%- endunless -%}
+          {%- assign ptype = p.type | downcase -%}
+          {%- unless ptype == 'perfume' -%}{%- continue -%}{%- endunless -%}
+          {%- assign name = p.title | split: ' Perfume' | first | remove_first: 'Inspired by ' | strip -%}
+          {%- assign d = p.description -%}
+          {%- assign top = '' -%}{%- assign heart = '' -%}{%- assign base = '' -%}
+          {%- if d contains 'Top notes:' -%}{%- assign top = d | split: 'Top notes:' | last | split: '</p>' | first | strip_html | strip -%}{%- endif -%}
+          {%- if d contains 'Heart notes:' -%}{%- assign heart = d | split: 'Heart notes:' | last | split: '</p>' | first | strip_html | strip -%}{%- endif -%}
+          {%- if d contains 'Base notes:' -%}{%- assign base = d | split: 'Base notes:' | last | split: '</p>' | first | strip_html | strip -%}{%- endif -%}
+          {%- assign sample_id = '' -%}{%- assign sample_price = '' -%}{%- assign bottle_price = '' -%}
+          {%- for v in p.variants -%}
+            {%- assign vt = v.title | strip | downcase -%}
+            {%- if vt == '2ml' and v.available -%}{%- assign sample_id = v.id -%}{%- assign sample_price = v.price | money_without_trailing_zeros -%}{%- endif -%}
+            {%- if vt == '60ml' and v.available -%}{%- assign bottle_price = v.price | money_without_trailing_zeros -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign coll = p.collections | map: 'handle' | join: ',' -%}
+          {
+            h: {{ p.handle | json }},
+            n: {{ name | json }},
+            u: {{ p.url | json }},
+            i: {{ p.featured_image | image_url: width: 600 | json }},
+            a: {{ p.featured_image.alt | default: p.title | json }},
+            t: {{ p.tags | json }},
+            top: {{ top | json }}, heart: {{ heart | json }}, base: {{ base | json }},
+            s: {{ sample_id | json }}, sp: {{ sample_price | json }}, bp: {{ bottle_price | json }},
+            best: {% if coll contains 'best-sellers' %}true{% else %}false{% endif %}
+          },
+        {%- endfor -%}
+      {%- endpaginate -%}
+    ];
+
+    // Scent families -> product tags.
+    var VIBES = {
+      fresh:  { label: 'fresh & citrus', tags: ['citrus', 'fresh'] },
+      sweet:  { label: 'sweet & cozy',  tags: ['vanilla', 'gourmand'] },
+      floral: { label: 'floral',        tags: ['floral', 'rose'] },
+      fruity: { label: 'fruity',        tags: ['fruity'] },
+      woody:  { label: 'warm & woody',  tags: ['woody', 'amber', 'leather'] },
+      oud:    { label: 'oud & spice',   tags: ['oud', 'spicy', 'tobacco', 'amber'] }
+    };
+    var AVOID = {
+      oud: ['oud'], sweet: ['vanilla', 'gourmand'], floral: ['floral', 'rose'],
+      smoky: ['tobacco', 'leather'], spicy: ['spicy'], fruity: ['fruity']
+    };
+    // How well each family suits the moment. Positive = better fit.
+    var WHEN = {
+      day:   { label: 'every day',    w: { citrus: 1.5, fresh: 1.5, woody: .75, floral: .75, fruity: .75, oud: -1.5, tobacco: -1.5, leather: -.75, gourmand: -.5 } },
+      date:  { label: 'date night',   w: { vanilla: 1.25, gourmand: 1, amber: 1.25, spicy: .75, rose: .75, tobacco: .75, oud: .5, fresh: -.75 } },
+      event: { label: 'big nights',   w: { oud: 1.25, amber: 1.25, leather: 1, rose: .75, spicy: .75, floral: .5, tobacco: .5, fresh: -.75 } }
+    };
+    var TAG_LABEL = { citrus: 'citrus', fresh: 'fresh', vanilla: 'vanilla', gourmand: 'gourmand', floral: 'floral', rose: 'rose', fruity: 'fruity', woody: 'woody', amber: 'amber', leather: 'leather', oud: 'oud', spicy: 'spicy', tobacco: 'tobacco' };
+
+    var ans = { who: '', vibe: [], when: '', avoid: [] };
+    var ORDER = ['intro', 'who', 'vibe', 'when', 'avoid', 'results'];
+
+    function show(step) {
+      root.querySelectorAll('.sq-step').forEach(function (el) { el.classList.toggle('is-active', el.getAttribute('data-step') === step); });
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 80;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      var h = root.querySelector('[data-step="' + step + '"] .sq-q');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+    function has(p, tag) { return p.t.indexOf(tag) > -1; }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    function score(p) {
+      // Gender: never show a women's scent to "Him" or a men's scent to "Her".
+      if (ans.who === 'men' && has(p, 'women') && !has(p, 'unisex')) return null;
+      if (ans.who === 'women' && has(p, 'men') && !has(p, 'unisex')) return null;
+      // Leave-outs are hard filters.
+      for (var i = 0; i < ans.avoid.length; i++) {
+        var bad = AVOID[ans.avoid[i]] || [];
+        for (var j = 0; j < bad.length; j++) if (has(p, bad[j])) return null;
+      }
+      var s = 0, why = [], hit = false;
+      ans.vibe.forEach(function (v) {
+        var hits = VIBES[v].tags.filter(function (t) { return has(p, t); });
+        if (hits.length) {
+          hit = true;
+          s += 5 + (hits.length - 1) * 1.5;
+          hits.forEach(function (t) { if (why.indexOf(TAG_LABEL[t]) === -1) why.push(TAG_LABEL[t]); });
+        }
       });
-    {% endfor %}
-  {% endpaginate %}
-
-  // 3. Fusion: Merge Live Data with AI Tags
-  var productDatabase = [];
-  
-  liveProducts.forEach(function(liveProd) {
-    var tags = aiDictionary[liveProd.handle];
-    
-    // Fallback for brand new products added after the dictionary was generated
-    if (!tags) {
-      tags = {
-        gender: "unisex",
-        vibe: "fresh",
-        occasion: "everyday",
-        short_desc: "Signature Blend"
-      };
+      var w = WHEN[ans.when] ? WHEN[ans.when].w : {};
+      var fit = 0;
+      p.t.forEach(function (t) { if (w[t]) fit += w[t]; });
+      s += Math.max(-3, Math.min(3, fit));
+      if (fit >= 1 && WHEN[ans.when]) why.push('great for ' + WHEN[ans.when].label);
+      if ((ans.who === 'men' && has(p, 'men')) || (ans.who === 'women' && has(p, 'women'))) s += .75;
+      if (p.best) { s += .75; why.push('best seller'); }
+      if (p.top || p.heart || p.base) s += .25;
+      return { p: p, s: s, why: why, vibeHit: hit };
     }
-    
-    productDatabase.push({
-      handle: liveProd.handle,
-      title: liveProd.title,
-      url: liveProd.url,
-      image: liveProd.image,
-      short_desc: tags.short_desc,
-      gender: tags.gender,
-      vibe: tags.vibe,
-      occasion: tags.occasion
+
+    function card(r, idx) {
+      var p = r.p;
+      var notes = '';
+      if (p.top) notes += '<li><b>Top</b> ' + esc(p.top) + '</li>';
+      if (p.heart) notes += '<li><b>Heart</b> ' + esc(p.heart) + '</li>';
+      if (p.base) notes += '<li><b>Base</b> ' + esc(p.base) + '</li>';
+      var chips = r.why.slice(0, 4).map(function (w) { return '<span class="sq-chip">' + esc(w) + '</span>'; }).join('');
+      var sample = p.s
+        ? '<form method="post" action="{{ routes.cart_add_url }}"><input type="hidden" name="id" value="' + esc(p.s) + '"><input type="hidden" name="quantity" value="1"><button type="submit" class="button">Try a 2ml sample' + (p.sp ? ' · ' + esc(p.sp) : '') + '</button></form>'
+        : '';
+      var bottle = '<a class="button button--secondary" href="' + esc(p.u) + '">' + (p.bp ? 'Full bottle · ' + esc(p.bp) : 'View scent') + '</a>';
+      return '<li>' +
+        '<a class="sq-media" href="' + esc(p.u) + '">' +
+          (p.i ? '<img src="' + esc(p.i) + '" alt="' + esc(p.a) + '" width="600" height="600" loading="lazy">' : '') +
+          (idx === 0 ? '<span class="sq-badge">Top match</span>' : '') +
+        '</a>' +
+        '<h3 class="sq-name"><a href="' + esc(p.u) + '">' + esc(p.n) + '</a></h3>' +
+        (notes ? '<ul class="sq-notes">' + notes + '</ul>' : '') +
+        (chips ? '<div class="sq-why" aria-label="Why it matches">' + chips + '</div>' : '') +
+        '<div class="sq-actions">' + sample + bottle + '</div>' +
+      '</li>';
+    }
+
+    function results() {
+      var list = products.map(score).filter(function (r) { return r && r.vibeHit; });
+      list.sort(function (a, b) { return b.s - a.s || (a.p.n < b.p.n ? -1 : 1); });
+      var top = list.slice(0, {{ section.settings.results_count }});
+      var box = root.querySelector('[data-results]');
+      box.innerHTML = top.map(card).join('');
+      root.querySelector('[data-empty]').hidden = top.length > 0;
+
+      var whoTxt = { men: 'for him', women: 'for her', any: 'for anyone' }[ans.who] || '';
+      var vibeTxt = ans.vibe.map(function (v) { return VIBES[v].label; }).join(' and ');
+      root.querySelector('[data-summary]').textContent = top.length
+        ? 'In-stock ' + vibeTxt + ' scents ' + whoTxt + ', best for ' + (WHEN[ans.when] ? WHEN[ans.when].label : 'any time') + '. Start with a $5 sample, or get a full bottle.'
+        : '';
+
+      var picks = list.filter(function (r) { return r.p.s; }).slice(0, 5).map(function (r) { return r.p.h; });
+      var set = root.querySelector('[data-set]');
+      set.hidden = picks.length === 0;
+      root.querySelector('[data-set-link]').href = '/products/{{ section.settings.set_handle | escape }}?picks=' + encodeURIComponent(picks.join(','));
+      show('results');
+    }
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button, a');
+      if (!b || !root.contains(b)) return;
+      if (b.hasAttribute('data-q')) {
+        ans[b.getAttribute('data-q')] = b.getAttribute('data-v');
+        show(ORDER[ORDER.indexOf(b.getAttribute('data-q')) + 1]);
+      } else if (b.hasAttribute('data-multi')) {
+        var key = b.getAttribute('data-multi'), v = b.getAttribute('data-v'), arr = ans[key];
+        var at = arr.indexOf(v);
+        if (at > -1) arr.splice(at, 1);
+        else {
+          if (key === 'vibe' && arr.length >= 2) {
+            var drop = arr.shift();
+            var old = root.querySelector('[data-multi="vibe"][data-v="' + drop + '"]');
+            if (old) old.setAttribute('aria-pressed', 'false');
+          }
+          arr.push(v);
+        }
+        b.setAttribute('aria-pressed', arr.indexOf(v) > -1 ? 'true' : 'false');
+        var next = root.querySelector('[data-next="' + key + '"]');
+        if (next) next.disabled = arr.length === 0;
+      } else if (b.hasAttribute('data-show-results')) {
+        results();
+      } else if (b.hasAttribute('data-restart')) {
+        ans = { who: '', vibe: [], when: '', avoid: [] };
+        root.querySelectorAll('[data-multi]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        root.querySelectorAll('[data-next]').forEach(function (x) { x.disabled = true; });
+        show('who');
+      } else if (b.hasAttribute('data-go')) {
+        show(b.getAttribute('data-go'));
+      }
     });
-  });
-
-  var userAnswers = {
-    gender: '',
-    vibe: '',
-    occasion: ''
-  };
-
-  function nextStep(stepIdx) {
-    document.querySelectorAll('.quiz-step').forEach(el => el.classList.remove('active'));
-    document.getElementById('step-' + stepIdx).classList.add('active');
-  }
-
-  function saveAnswer(key, value, nextIdx) {
-    userAnswers[key] = value;
-    
-    if (nextIdx === 'loading') {
-      nextStep('loading');
-      setTimeout(calculateResults, 2000);
-    } else {
-      nextStep(nextIdx);
-    }
-  }
-
-  function calculateResults() {
-    nextStep('results');
-    
-    var container = document.getElementById('quiz-results-container');
-    container.innerHTML = ''; // Clear old results
-    
-    var scoredCards = [];
-    
-    productDatabase.forEach(function(prod) {
-      var score = 0;
-      
-      if (prod.gender === userAnswers.gender || prod.gender === 'unisex' || userAnswers.gender === 'unisex') {
-        score += 2;
-      }
-      if (prod.vibe === userAnswers.vibe || prod.vibe === 'any') {
-        score += 3;
-      }
-      if (prod.occasion === userAnswers.occasion || prod.occasion === 'any') {
-        score += 1;
-      }
-      
-      scoredCards.push({ product: prod, score: score });
-    });
-    
-    // Sort highest score first
-    scoredCards.sort(function(a, b) { return b.score - a.score; });
-    
-    var revealLimit = Math.min(3, scoredCards.length);
-    var matchCount = 0;
-    
-    for (var i = 0; i < revealLimit; i++) {
-      if (scoredCards[i].score > 0) {
-        var p = scoredCards[i].product;
-        // Fallback image if product has no image in Shopify
-        var imgUrl = p.image || 'https://cdn.shopify.com/s/files/1/0709/0195/6832/files/1_61136358-8858-46b1-abfb-d48208bff2e6.png';
-        var html = `
-          <div class="result-card">
-            <a href="${p.url}">
-              <img src="${imgUrl}" class="result-image" alt="${p.title}">
-            </a>
-            <div class="result-title">${p.title}</div>
-            <div class="result-desc">${p.short_desc}</div>
-            <a href="${p.url}" class="result-atc">View Product</a>
-          </div>
-        `;
-        container.innerHTML += html;
-        matchCount++;
-      }
-    }
-    
-    if (matchCount === 0) {
-      document.getElementById('no-results-msg').style.display = 'block';
-    }
-  }
-  
-  function resetQuiz() {
-    userAnswers = { gender: '', vibe: '', occasion: '' };
-    document.getElementById('quiz-results-container').innerHTML = '';
-    document.getElementById('no-results-msg').style.display = 'none';
-    nextStep(1);
-  }
+  })();
 </script>
 
 {% schema %}
 {
-  "name": "Scent Quiz",
+  "name": "Scent quiz",
   "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Find Your Signature Scent"
-    },
-    {
-      "type": "text",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Take our 30-second AI-powered quiz to find your perfect match."
-    }
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your signature scent" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Four quick questions. We match you on each scent's real notes and only show what's in stock." },
+    { "type": "range", "id": "results_count", "label": "Matches to show", "min": 3, "max": 9, "step": 3, "default": 6 },
+    { "type": "text", "id": "set_handle", "label": "Discovery Set product handle", "default": "holiday-discovery-set" },
+    { "type": "text", "id": "set_price", "label": "Discovery Set price text", "default": "$20" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 52 }
   ],
-  "presets": [
-    {
-      "name": "Scent Quiz"
-    }
-  ]
+  "presets": [{ "name": "Scent quiz" }]
 }
 {% endschema %}
