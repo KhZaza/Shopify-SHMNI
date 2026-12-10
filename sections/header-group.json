@@ -14,15 +14,57 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
+        "promo-p1": {
+          "type": "announcement",
+          "settings": {
+            "text": "15% OFF ALL PERFUMES + 20% OFF GIFT SETS · NO CODE NEEDED · ENDS DEC 14",
+            "link": "shopify://collections/fragrances",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-14"
+          }
+        },
+        "promo-p2": {
+          "type": "announcement",
+          "settings": {
+            "text": "20% OFF EVERYTHING · NO CODE NEEDED · ENDS DEC 20",
+            "link": "shopify://collections/fragrances",
+            "start_date": "2026-12-15",
+            "end_date": "2026-12-20"
+          }
+        },
+        "promo-p3": {
+          "type": "announcement",
+          "settings": {
+            "text": "LAST-MINUTE GIFTS: 20% OFF GIFT SETS · NO CODE NEEDED",
+            "link": "shopify://collections/fragrances",
+            "start_date": "2026-12-21",
+            "end_date": "2026-12-25"
+          }
+        },
+        "promo-p4": {
+          "type": "announcement",
+          "settings": {
+            "text": "AFTER-CHRISTMAS SALE: 20% OFF EVERYTHING · NO CODE NEEDED",
+            "link": "shopify://collections/fragrances",
+            "start_date": "2026-12-26",
+            "end_date": "2026-12-31"
+          }
+        },
         "announcement-bar-0": {
           "type": "announcement",
           "settings": {
             "text": "HOLIDAY GIFTS FROM $5 ---- FREE SHIPPING ON US ORDERS OVER $90",
-            "link": ""
+            "link": "",
+            "start_date": "",
+            "end_date": ""
           }
         }
       },
       "block_order": [
+        "promo-p1",
+        "promo-p2",
+        "promo-p3",
+        "promo-p4",
         "announcement-bar-0"
       ],
       "settings": {
@@ -32,7 +74,9 @@
         "auto_rotate": false,
         "change_slides_speed": 5,
         "enable_country_selector": false,
-        "enable_language_selector": false
+        "enable_language_selector": false,
+        "ticker": true,
+        "ticker_link": ""
       }
     },
     "header": {
