@@ -274,7 +274,7 @@
         "promo_p3": {
           "type": "promo",
           "settings": {
-            "text": "Last-minute gifts: <strong>20% off gift sets</strong> · applied automatically at checkout, no code needed · through Dec 25",
+            "text": "Too late to ship? Send a <a href=\"/products/shmni-e-gift-card\"><strong>SHMNI e-gift card</strong></a>, emailed instantly · Plus <strong>20% off gift sets</strong>, no code needed, through Dec 25",
             "start_date": "2026-12-21",
             "end_date": "2026-12-25"
           }
@@ -335,6 +335,15 @@
     "gift_sets": {
       "type": "shmni-tile-grid",
       "blocks": {
+        "g0": {
+          "type": "product",
+          "settings": {
+            "product": "shmni-e-gift-card",
+            "label": "E-Gift Card",
+            "subtitle": "Emailed instantly · $25 to $100",
+            "badge": "Arrives in time"
+          }
+        },
         "g1": {
           "type": "product",
           "settings": {
@@ -362,6 +371,7 @@
         }
       },
       "block_order": [
+        "g0",
         "g1",
         "g2",
         "g3"
@@ -369,8 +379,8 @@
       "settings": {
         "title": "Holiday Perfume Gift Sets",
         "heading_size": "h1",
-        "text": "Not sure what they wear? Let them choose. Build a set of samples or travel sizes, from $20.",
-        "columns_desktop": 3,
+        "text": "Not sure what they wear? Let them choose. Send an e-gift card that arrives instantly, or build a set of samples or travel sizes from $20.",
+        "columns_desktop": 4,
         "columns_mobile": "2",
         "image_fit": "cover",
         "swipe_on_mobile": true,
