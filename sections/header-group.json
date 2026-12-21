@@ -35,8 +35,8 @@
         "promo-p3": {
           "type": "announcement",
           "settings": {
-            "text": "LAST-MINUTE GIFTS: 20% OFF GIFT SETS · NO CODE NEEDED",
-            "link": "shopify://collections/fragrances",
+            "text": "TOO LATE TO SHIP? SEND AN E-GIFT CARD INSTANTLY · 20% OFF GIFT SETS, NO CODE",
+            "link": "shopify://products/shmni-e-gift-card",
             "start_date": "2026-12-21",
             "end_date": "2026-12-25"
           }
